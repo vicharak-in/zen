@@ -9,7 +9,7 @@ import os
 import numpy as np
 
 import tinyml_model as m
-from train_digits import train
+train = __import__("train-digits").train  # hyphenated file name
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 # Folder with the files that go to the RP2350 (models, labels, test images)

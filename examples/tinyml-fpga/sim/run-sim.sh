@@ -14,9 +14,9 @@ for c in $(seq 1 "$N") edge1 edge2; do
     d="build/case_$c"
     mkdir -p "$d"
     case "$c" in
-        edge1) python3 ../firmware/pc-tools/gen_vectors.py --edge 1 --out "$d" > "$d/gen.txt" ;;
-        edge2) python3 ../firmware/pc-tools/gen_vectors.py --edge 2 --out "$d" > "$d/gen.txt" ;;
-        *)     python3 ../firmware/pc-tools/gen_vectors.py --seed "$c" --out "$d" > "$d/gen.txt" ;;
+        edge1) python3 ../firmware/pc-tools/gen-vectors.py --edge 1 --out "$d" > "$d/gen.txt" ;;
+        edge2) python3 ../firmware/pc-tools/gen-vectors.py --edge 2 --out "$d" > "$d/gen.txt" ;;
+        *)     python3 ../firmware/pc-tools/gen-vectors.py --seed "$c" --out "$d" > "$d/gen.txt" ;;
     esac
     (cd "$d" && vvp ../tb.vvp > log.txt)
     if grep -q "^PASS" "$d/log.txt"; then

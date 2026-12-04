@@ -1,80 +1,68 @@
-# Zen Tetris
+# Zen handheld
 
-Tetris on the Vicharak Zen 4 board. The two buttons go to the Trion FPGA, the FPGA passes their state to the RP2350 over the Zen Link, the RP2350 runs the game, and the PC only draws the board.
+A small game console on the Vicharak Zen R8 (Trion T8F81 + RP2350B), hardware V1.0 R0.2. Each app is its own FPGA bitstream: the FPGA runs the game logic, the RP2350 loads the bitstream it is asked for, reads the game state over the Zen Link and draws it on a 2.8" ILI9341 SPI TFT (240 x 320).
 
-```
-buttons -> Trion (debounce, register 0x140) -> Zen Link -> RP2350 (game logic) -> USB serial -> PC (pygame window)
-```
+**Board:** Zen R8 (T8F81) V1.0 R0.2 only. Tested on hardware. Zen R4 (T4F81) is not supported here.
+
+## Apps
+
+Menu order: **Tetris, Chess, Pong Lite, TinyML, Flight, Mario Lite**.
+
+| Bitstream | App | What runs in the FPGA |
+|---|---|---|
+| `gb-menu` | Menu | button reading for the menu |
+| `tetris-fpga` | Tetris | the full game |
+| `chess-fpga` | Chess | the full chess engine (search, evaluation, transposition table); an opening book on the RP2350 answers the FPGA's book requests |
+| `pong-fpga` | Pong Lite | the full game |
+| `tinyml-fpga` | TinyML | int8 neural network that classifies GY-91 motion (still, shake, tilt, circle) |
+| `flight-fpga` | Flight | CORDIC engine that turns the GY-91 tilt into the plane's attitude |
+| `runner-fpga` | Mario Lite | the full game |
+
+## Hardware
+
+| Part | Connection |
+|---|---|
+| Button B | GPIOR_16 (onboard button 1), active low |
+| Button A | GPIOR_15 (onboard button 2), active low |
+| D-pad Up / Down / Left / Right | GPIOL_15 / GPIOL_16 / GPIOL_17 / GPIOL_18, each between the pin and GND (3.3 V only); weak pull-up and debouncer in the FPGA |
+| TFT (ILI9341) | RP2350 SPI0: SCK 18, MOSI 19, CS 17, DC 20, RST 21 |
+| GY-91 (MPU-9250) | RP2350 I2C1: SDA 22, SCL 23 |
+
+Buttons are read at register `0x140`: bit0 B, bit1 A, bit2 Up, bit3 Down, bit4 Left, bit5 Right (1 = pressed).
+
+## Controls
+
+| App | Controls |
+|---|---|
+| Menu | Up / Down select, A start |
+| Tetris | Left / Right move (hold repeats), A rotate clockwise, B rotate counter-clockwise, Up hard drop, Down soft drop |
+| Chess | D-pad moves the cursor to the next piece / target square, A selects the piece and then plays the move |
+| Pong Lite | Up / Down move the paddle |
+| TinyML | Left / Right pick a motion, Up records 20 windows of it to `sensor-data.csv` |
+| Flight | Tilt the GY-91; A recentre, Up / Down throttle, Left / Right rudder, B reset throttle and rudder |
+| Mario Lite | Hold Right to run, A or Up jump (hold = higher) |
+| Any app | Hold A + B for 2 s to return to the menu |
+
+## Build and deploy
+
+1. `.\compile-all.ps1` compiles the seven Efinity projects in `fpga\`. Ready-built bitstreams are already in `bitstream\`.
+2. `.\deploy.ps1 COM7 -FpgaMpy <path to fpga.mpy>` copies the bitstreams and the MicroPython files to the board and sets the handheld to start at power-up. `fpga.mpy` is the Zen Link module from the `zink-alu` example (`firmware\RP2350`).
+
+Free flash on the RP2350 must be above about 1.3 MB (seven bitstreams of about 173 KB each, plus the MCU files).
 
 ## Folder layout
 
 | Folder | Contents |
 |---|---|
-| `fpga/` | `tetris_zink_top.v`, `btn_debounce.v` (Verilog for Efinity) |
-| `mcu/` | `tetris_main.py`, `buttons.py`, `tetris_game.py`, `loader_main.py`, `boot_main.py` (MicroPython, copied to the board) |
-| `pc/` | `tetris_display.py` (pygame + pyserial), `test_game.py` (game tests on the PC) |
+| `fpga\<app>\` | one Efinity project per bitstream (`menu`, `tetris`, `chess`, `pong`, `tinyml`, `flight`, `runner`) |
+| `fpga\<app>\sim\` | testbenches (Icarus Verilog) |
+| `mcu\` | MicroPython for the RP2350: loader, launcher, TFT drawing, the view of every app, chess opening book, TinyML model |
+| `bitstream\` | the bitstreams built for the T8F81 |
 
-## Controls
-
-| Input | Action |
-|---|---|
-| A tap | move left |
-| B tap | move right |
-| A and B together | rotate |
-| A or B long press | hard drop |
-
-A long press is a press held for 450 ms (`HOLD_MS` in `buttons.py`). Holding does not repeat a move, so tap for each column.
-
-## 1. FPGA
-
-1. Make a new Efinity project named `tetris_zink` for the T4F81.
-2. Copy `zink_aes/zink_aes.peri.xml` and `zink_aes/zink_aes.sdc` into the project and rename them to `tetris_zink.peri.xml` and `tetris_zink.sdc`. The periphery file name must match the project name. The buttons are already set up there: `btn1` on GPIOR_15 and `btn2` on GPIOR_16, weak pull-up, active low.
-3. Copy `zen_link.v`, `zl_slave.v` and `zl_regs.v` from `aesxzen/rtl/zink/`.
-4. Add `fpga/tetris_zink_top.v` and `fpga/btn_debounce.v`.
-5. Set the top module to `tetris_zink_top`, synthesise, and load the bitstream.
-
-The fabric clock is 25 MHz. The debouncer's default count (249999) gives 10 ms at that rate. If you use a 50 MHz clock, change `CNT_MAX` to `18'd499999`.
-
-Before the first build, check the two pad numbers against the silkscreen of your board.
-
-## 2. Board
-
-The FPGA is configured by the RP2350, which reads the bitstream file from its own flash. Compiling in Efinity alone changes nothing on the board. Do not copy the game over the board's `main.py`: that file is the loader.
+## Simulation
 
 ```
-cd zen_tetris
-python -m mpremote connect COM8 cp fpga\outflow\tetris_zink.hex.bin :tetris_zink.hex.bin
-cd mcu
-python -m mpremote connect COM8 run loader_main.py       (expect: sent 167580 bytes, CDONE = 1)
-python -m mpremote connect COM8 run button_test.py       (expect: Link ID 90, buttons=1 / 2 / 3 when pressed)
-python -m mpremote connect COM8 cp tetris_game.py :
-python -m mpremote connect COM8 cp buttons.py :
-python -m mpremote connect COM8 cp tetris_main.py :
-python -m mpremote connect COM8 cp loader_main.py :
-python -m mpremote connect COM8 cp boot_main.py :main.py
-python -m mpremote connect COM8 reset
+cd fpga/chess  && iverilog -g2005 -o tb sim/tb-ui.v chess-core.v chess-make.v chess-pst.v chess-stack.v chess-tt.v chess-kram.v && vvp tb
+cd fpga/tetris && iverilog -g2012 -o tb sim/tb-tetris-pad.v tetris-pad.v && vvp tb
+cd fpga/flight/sim && iverilog -g2012 -I.. -o tb tb-flight.v ../*.v && vvp tb
 ```
-
-After this, every power-up loads the FPGA and starts the game. Close `mpremote` before starting the PC display, because the display needs the serial port.
-
-## 3. PC display
-
-```
-pip install pygame pyserial
-python pc/tetris_display.py COM5          (Windows; use your port)
-python pc/tetris_display.py /dev/ttyACM0  (Linux)
-```
-
-## 4. Tests on the PC
-
-No board needed. Run from the `pc` folder:
-
-```
-python test_game.py
-```
-
-## Notes
-
-- The frame is 25 bytes of board data, sent about 30 times a second as a text line starting with `F:`.
-- Soft drop is not included. Gravity speeds up with each level.
-- Game over shows for 3 seconds, then a new game starts.

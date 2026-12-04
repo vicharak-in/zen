@@ -37,6 +37,12 @@ module uart_rx #(
     reg [2:0] bit_index = 0;
     reg [7:0] rx_shift = 0;
 
+// Two-flop synchroniser: rx is asynchronous to clk (added for the R0.2 port; without it the FSM can drop or
+// mis-sample bytes when the start edge lands near a clock edge)
+reg [1:0] rx_sync = 2'b11;
+always @(posedge clk) rx_sync <= {rx_sync[0], rx};
+wire rx_s = rx_sync[1];
+
 // UART receiver state machine
 always @(posedge clk or posedge rst) begin
     if (rst) begin
@@ -51,7 +57,7 @@ always @(posedge clk or posedge rst) begin
         data_valid <= 1'b0;
         case (state)
             IDLE: begin
-                if (rx == 1'b0) begin
+                if (rx_s == 1'b0) begin
                     state <= START;
                     clk_count <= (CLKS_PER_BIT/2);
                 end
@@ -61,7 +67,7 @@ always @(posedge clk or posedge rst) begin
                     clk_count <= clk_count - 1;
                 end
                 else begin
-                    if (rx == 1'b0) begin
+                    if (rx_s == 1'b0) begin
                         state <= DATA;
                         bit_index <= 0;
                         clk_count <= CLKS_PER_BIT - 1;
@@ -76,7 +82,7 @@ always @(posedge clk or posedge rst) begin
                     clk_count <= clk_count - 1;
                 end
                 else begin
-                    rx_shift[bit_index] <= rx;
+                    rx_shift[bit_index] <= rx_s;
                     clk_count <= CLKS_PER_BIT - 1;
                     if (bit_index == 3'd7) begin
                         state <= STOP;
@@ -91,7 +97,7 @@ always @(posedge clk or posedge rst) begin
                     clk_count <= clk_count - 1;
                 end
                 else begin
-                    if (rx == 1'b1) begin
+                    if (rx_s == 1'b1) begin
                         data_out <= rx_shift;
                         data_valid <= 1'b1;
                     end

@@ -1,6 +1,6 @@
 // tb-tinyml.v - self-checking testbench for tml_zink (the TinyML engine behind the Zink user bus).
 // It talks to the user bus exactly like the Zink slave does (address stable for several clocks, then a one-clock strobe), loads the files
-// written by firmware/pc-tools/gen_vectors.py (cfg, tbl, bias, w, in, exp .hex in the working directory), runs the network and checks:
+// written by firmware/pc-tools/gen-vectors.py (cfg, tbl, bias, w, in, exp .hex in the working directory), runs the network and checks:
 //   1. memory read-back of the layer table and the input vector
 //   2. the output vector against the golden model, and the cycle count against the formula
 //   3. a write into the weight window while running is dropped and flagged, and the result is still correct
