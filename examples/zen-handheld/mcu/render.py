@@ -38,7 +38,7 @@ def menu(sel, names):
     step = 19 if len(names) <= 10 else 17
     for i, n in enumerate(names):
         gfx.text(("> " if i == sel else "  ") + n, 16, 30 + i * step, 1 if i == sel else 2, 2)
-    gfx.text("A: next game     B: start", 16, 226, 2)
+    gfx.text("Up/Down: select     A: start", 16, 226, 2)
 
 
 # A short message in the middle of the screen
@@ -367,9 +367,9 @@ def chess(buf):
         gfx.text("Chess", 16, 20, 1, 3)
         gfx.text(("> " if mode == 0 else "  ") + "1 player vs FPGA", 16, 80, 1 if mode == 0 else 2, 2)
         gfx.text(("> " if mode == 1 else "  ") + "2 players", 16, 110, 1 if mode == 1 else 2, 2)
-        gfx.text("A: change     B: start", 16, 170, 2)
-        gfx.text("In the game: A = next piece / target", 16, 196, 2)
-        gfx.text("B = select / play, B on piece = back", 16, 208, 2)
+        gfx.text("D-pad / B: change   A: start", 16, 170, 2)
+        gfx.text("In the game: D-pad moves the cursor", 16, 196, 2)
+        gfx.text("A = pick up / play, B = put back", 16, 208, 2)
         return
     for sq in range(64):
         f, r = sq & 7, sq >> 3
@@ -406,15 +406,17 @@ def chess(buf):
     if status == 2:
         gfx.text(("Black" if side == 0 else "White") + " wins", x, y, 1)
         y += 12
+    # Cursor: the square (and its piece) and, while a piece is held, where it would go; the engine's thinking note
+    names = "abcdefgh"
     if not over and frm < 64:
         pc = board[frm]
-        names = "abcdefgh"
-        gfx.text(CH_NAMES[pc & 7], x, y + 4, 1)
+        if pc:
+            gfx.text(CH_NAMES[pc & 7], x, y + 4, 1)
         gfx.text("%s%d" % (names[frm & 7], (frm >> 3) + 1), x, y + 16, 1)
         if to < 64:
             gfx.text("to %s%d" % (names[to & 7], (to >> 3) + 1), x, y + 28, 1)
-            if (pc & 7) == 1 and (to >> 3) in (0, 7):
-                gfx.text("=" + CH_NAMES[(5, 4, 3, 2)[promo]], x, y + 40, 1)
+    if len(buf) > 40 and (buf[40] & 1) and mode == 0 and side == 1 and not over:
+        gfx.text("Thinking", x, y + 44, 3)
     # Captured pieces: what is missing from the start set
     start = {1: 8, 2: 2, 3: 2, 4: 2, 5: 1}
     y = 112
@@ -427,7 +429,7 @@ def chess(buf):
             miss += ("N" if t == 2 else CH_NAMES[t][0].upper()) * n
         gfx.text(miss[:10] or "-", x, y, 1)
         y += 14
-    _lines(x, 172, ["A: next", "B: select", "B again:", " back", "A+B 2 s:", " menu"], 2, 10)
+    _lines(x, 172, ["D-pad: move", "A: pick/play", "B: put back", "A+B 2 s:", " menu"], 2, 10)
 
 
 # Which draw function belongs to which game ID (the ID the bitstream reports at 0x141)

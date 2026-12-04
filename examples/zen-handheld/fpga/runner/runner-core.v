@@ -1,4 +1,4 @@
-// runner-core.v - the rules of the platformer ("Chip Runner") in hardware: hero physics, enemies, coins, lives and the flag
+// runner_core.v - the rules of the platformer ("Chip Runner") in hardware: hero physics, enemies, coins, lives and the flag
 // One tick event runs the whole game step in a few hundred clocks, one small step per clock (no wide logic, so it meets 25 MHz).
 // Everything here equals model/runner_game.py; the level constants come from mcu/runner_level.py (generated).
 `default_nettype none

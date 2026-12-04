@@ -1,4 +1,4 @@
-// zen-link.v - top level of the Zen Link FPGA endpoint.
+// zen_link.v - top level of the Zen Link FPGA endpoint.
 // Pins: 8 data bits (bidirectional), CLK and CS_N (inputs from the RP2350).
 // From your Verilog the link looks like:
 //   ctrl_flat : registers the MCU writes   (read them as ctrl_flat[8*i +: 8])

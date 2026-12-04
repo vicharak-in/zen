@@ -1,5 +1,5 @@
-// tetris-regs.v - register map the RP2350 reads over the Zen Link (user bus, read only)
-//   0x140        buttons        bit0 = btn1, bit1 = btn2 (1 = pressed) - for button_test.py
+// tetris_regs.v - register map the RP2350 reads over the Zen Link (user bus, read only)
+//   0x140        buttons        bit0 = B, bit1 = A, bit2 = Up, bit3 = Down, bit4 = Left, bit5 = Right (1 = pressed) - for button_test.py
 //   0x141        game ID        2 = Tetris (the launcher checks it after loading)
 //   0x150..0x168 locked board   25 bytes, cell i = row * 10 + column is bit (i % 8) of byte (i / 8)
 //   0x169..0x16A piece mask     16-bit mask of the falling piece's 4x4 box, bit (row * 4 + column), low byte first
@@ -16,7 +16,7 @@
 
 module tetris_regs (
     input  wire [15:0]  addr,      // user bus address
-    input  wire [1:0]   buttons,   // {btn2, btn1} pressed
+    input  wire [5:0]   buttons,   // {right, left, down, up, A, B} pressed
     input  wire [199:0] board,     // locked cells
     input  wire [15:0]  mask,      // falling piece mask
     input  wire [4:0]   px,        // falling piece column
@@ -35,7 +35,7 @@ module tetris_regs (
     // This block selects the byte for the address; unmapped addresses read zero
     always @* begin
         rdata = 8'd0;                                          // default
-        if (addr == 16'h0140) rdata = {6'd0, buttons};         // buttons
+        if (addr == 16'h0140) rdata = {2'd0, buttons};         // buttons
         if (addr == 16'h0141) rdata = 8'd2;                    // game ID
         if (addr >= 16'h0150 && addr <= 16'h0168)
             rdata = board[8*foff[4:0] +: 8];                   // board byte

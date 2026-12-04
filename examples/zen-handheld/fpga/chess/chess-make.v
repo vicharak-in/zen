@@ -1,4 +1,4 @@
-// chess-make.v - decodes one move on a board, combinational: the squares it changes, new castling rights, en passant, material and king squares
+// chess_make.v - decodes one move on a board, combinational: the squares it changes, new castling rights, en passant, material and king squares
 // The core writes the squares one per clock. No legality test here: the core plays the move and then looks whether the mover's king is attacked. Equals make() of model/chess_game.py.
 `default_nettype none
 

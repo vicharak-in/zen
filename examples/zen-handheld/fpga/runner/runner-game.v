@@ -1,4 +1,4 @@
-// runner-game.v - the platformer core plus its timers: one game tick every 33 ms (30 per second), a pause after the start, the restart after game over
+// runner_game.v - the platformer core plus its timers: one game tick every 33 ms (30 per second), a pause after the start, the restart after game over
 
 `default_nettype none
 

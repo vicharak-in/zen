@@ -1,6 +1,6 @@
-// runner-fpga-top.v - board top for Zen Chip Runner (a side-scrolling platformer, Zen 4 / Trion T4F81): the whole game runs in the FPGA
-// Button A is btn2 and button B is btn1: the hero runs right by himself; A = jump (hold for a higher jump), B held = stand still
-// The RP2350 only reads the game state over the Zen Link (see runner-regs.v) and draws it
+// runner_fpga_top.v - board top for Zen Chip Runner (a side-scrolling platformer, Zen 8 / Trion T8F81 only): the whole game runs in the FPGA
+// Controls: Right (held) runs, A or Up jumps (hold for a higher jump); the hero stands still while Right is not held
+// The RP2350 only reads the game state over the Zen Link (see runner_regs.v) and draws it
 // Same port list as zink_aes_top.v, so the zink_aes peri.xml and sdc work after renaming to the project name
 // Fabric clock: 25 MHz (PLL x16 / 32), as in zink_aes.sdc
 
@@ -15,14 +15,19 @@ module runner_fpga_top #(
     input  wire [7:0] link_d_in,    // Zen Link data pins, input side
     output wire [7:0] link_d_out,   // Zen Link data pins, output side
     output wire [7:0] link_d_oe,    // Zen Link data pins, output enable
-    input  wire       btn1,         // Button B (stand still), active low
-    input  wire       btn2,         // Button A (jump), active low
+    input  wire       btn1,         // Button B (onboard button 1), active low
+    input  wire       btn2,         // Button A (onboard button 2), active low
+    input  wire       btn_up,       // D-pad Up, active low
+    input  wire       btn_down,     // D-pad Down, active low
+    input  wire       btn_left,     // D-pad Left, active low
+    input  wire       btn_right,    // D-pad Right, active low
     output wire       led1,         // LED 1, active low: lit while btn1 is pressed
     output wire       led2          // LED 2, active low: lit while btn2 is pressed
 );
-    // Debounced levels of the two buttons (1 = pressed)
+    // Debounced levels of the six buttons (1 = pressed): B = pressed1, A = pressed2, then the D-pad
     wire pressed1;
     wire pressed2;
+    wire p_up, p_down, p_left, p_right;
     // Power-on reset: low for the first clocks, so the game starts from a known state
     reg [3:0] por = 4'd0;
     wire rst = ~por[3];
@@ -65,14 +70,11 @@ module runner_fpga_top #(
     // Unused inputs of the user bus are tied off here so the linter stays quiet
     wire _unused = ^{usr_wr, usr_rd, usr_wdata, ctrl_flat};
 
-    // This contains the instantiation for the debouncer of button B (btn1)
-    btn_debounce u_db1 (
-        .clk(clk), .btn_raw_n(btn1), .pressed(pressed1)
-    );
-
-    // This contains the instantiation for the debouncer of button A (btn2)
-    btn_debounce u_db2 (
-        .clk(clk), .btn_raw_n(btn2), .pressed(pressed2)
+    // This contains the instantiation for the six debounced buttons
+    gb_buttons u_btns (
+        .clk(clk),
+        .b_n(btn1), .a_n(btn2), .up_n(btn_up), .down_n(btn_down), .left_n(btn_left), .right_n(btn_right),
+        .b(pressed1), .a(pressed2), .up(p_up), .down(p_down), .left(p_left), .right(p_right)
     );
 
     // This contains the instantiation for the millisecond tick
@@ -80,16 +82,16 @@ module runner_fpga_top #(
         .clk(clk), .tick(tick)
     );
 
-    // This contains the instantiation for the game (A = btn2 = jump, B = btn1 = stand still)
+    // This contains the instantiation for the game (A or Up = jump, Right held = run)
     runner_game #(.NC(NC)) u_game (
-        .clk(clk), .rst(rst), .tick(tick), .a_held(pressed2), .b_held(pressed1),
+        .clk(clk), .rst(rst), .tick(tick), .a_held(pressed2 | p_up), .b_held(~p_right),
         .busy(busy), .over(over), .won(won), .hero_x(hero_x), .hero_y(hero_y), .ground(ground),
         .ex(ex), .alive(alive), .coin(coin), .score(score), .lives(lives), .coins(coins)
     );
 
     // This contains the instantiation for the register map
     runner_regs #(.NC(NC)) u_regs (
-        .addr(usr_addr), .buttons({pressed2, pressed1}), .hero_x(hero_x), .hero_y(hero_y), .ground(ground),
+        .addr(usr_addr), .buttons({p_right, p_left, p_down, p_up, pressed2, pressed1}), .hero_x(hero_x), .hero_y(hero_y), .ground(ground),
         .over(over), .won(won), .score(score), .lives(lives), .coins(coins), .coin(coin), .ex(ex), .alive(alive),
         .seq(seq), .busy(busy), .rdata(usr_rdata)
     );

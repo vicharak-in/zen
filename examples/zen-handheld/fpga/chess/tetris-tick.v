@@ -1,4 +1,4 @@
-// tetris-tick.v - makes a one-clock pulse every millisecond from the fabric clock
+// tetris_tick.v - makes a one-clock pulse every millisecond from the fabric clock
 
 `default_nettype none
 

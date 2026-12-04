@@ -1,4 +1,4 @@
-// tetris-game.v - the game core plus its timers: gravity (speeds up with the level) and the restart after game over
+// tetris_game.v - the game core plus its timers: gravity (speeds up with the level) and the restart after game over
 
 `default_nettype none
 
@@ -10,6 +10,7 @@ module tetris_game (
     input  wire         ev_right,
     input  wire         ev_rot,
     input  wire         ev_drop,
+    input  wire         softd,     // soft drop held: one extra gravity step every 40 ms
     output wire         busy,      // core is working on an event
     output wire         over,      // game over
     output wire [199:0] board,     // locked cells
@@ -26,6 +27,8 @@ module tetris_game (
     // Milliseconds since the last gravity step, and since game over
     reg [9:0]  gcnt = 10'd0;
     reg [11:0] ocnt = 12'd0;
+    // Milliseconds the soft drop has been held since its last step
+    reg [5:0]  scnt = 6'd0;
 
     // Milliseconds between gravity steps: 500 - 40 * level, never below 80 (same as the Python model)
     reg [9:0] g_ms;
@@ -56,6 +59,10 @@ module tetris_game (
             gcnt <= 10'd0;                        // new game: restart both timers
             ocnt <= 12'd0;
         end else if (tick) begin
+            // Soft drop: an extra gravity step every 40 ms while Down is held
+            if (softd) begin
+                if (scnt >= 6'd39) begin scnt <= 6'd0; ev_fall <= 1'b1; end else scnt <= scnt + 6'd1;
+            end else scnt <= 6'd0;
             if (gcnt + 10'd1 >= g_ms) begin
                 gcnt    <= 10'd0;                 // gravity period over
                 ev_fall <= 1'b1;                  // one gravity step

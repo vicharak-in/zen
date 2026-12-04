@@ -1,7 +1,8 @@
-// flight-fpga-top.v - board top for the Zen flight simulator (Zen 4, Trion T4F81): the CORDIC engine runs in the FPGA
+// flight_fpga_top.v - board top for the Zen flight simulator (Zen 8, Trion T8F81): the CORDIC engine runs in the FPGA
 // The RP2350 writes the raw accelerometer values and reads back the rotated plane over the Zen Link
-// Same port list as zink_aes_top.v / tetris-fpga-top.v, so the same peri.xml and sdc pattern works
+// Same port list as zink_aes_top.v / tetris_fpga_top.v, so the same peri.xml and sdc pattern works
 // Fabric clock: 25 MHz (PLL x16 / 32)
+// Buttons (0x140): bit0 = B, bit1 = A, bit2 = Up, bit3 = Down, bit4 = Left, bit5 = Right (1 = pressed)
 // User bus map (addresses >= 0x100):
 //   0x100 ax  0x102 ay  0x104 az    int16 little endian (raw accelerometer)
 //   0x106 yaw  0x108 roll_trim  0x10A pitch_trim    uint16 binary angles (65536 = 360 degrees)
@@ -20,8 +21,12 @@ module flight_fpga_top (
     input  wire [7:0] link_d_in,    // Zen Link data pins, input side
     output wire [7:0] link_d_out,   // Zen Link data pins, output side
     output wire [7:0] link_d_oe,    // Zen Link data pins, output enable
-    input  wire       btn1,         // Button B (right), active low
-    input  wire       btn2,         // Button A (left), active low
+    input  wire       btn1,         // Button B (onboard button 1), active low
+    input  wire       btn2,         // Button A (onboard button 2), active low
+    input  wire       btn_up,       // D-pad Up, active low
+    input  wire       btn_down,     // D-pad Down, active low
+    input  wire       btn_left,     // D-pad Left, active low
+    input  wire       btn_right,    // D-pad Right, active low
     output wire       led1,         // LED 1, active low: lit while the engine is busy
     output wire       led2          // LED 2, active low: toggles with every finished job
 );
@@ -48,10 +53,10 @@ module flight_fpga_top (
     reg  [7:0]  jobs = 8'd0;
     // Zen Link status registers: STAT0 = busy, STAT1 = jobs
     wire [31:0] stat_flat = {16'd0, jobs, 7'd0, busy};
-    // Synchroniser of button B
-    reg  [1:0]  b1s = 2'b11;
-    // Synchroniser of button A
-    reg  [1:0]  b2s = 2'b11;
+    // Debounced levels of the six buttons (1 = pressed): B = pressed1, A = pressed2, then the D-pad
+    wire pressed1;
+    wire pressed2;
+    wire p_up, p_down, p_left, p_right;
     // Input registers 0x100..0x10B written by the MCU
     reg  [7:0]  inr [0:11];
     // Loop index for the power-up values
@@ -78,12 +83,8 @@ module flight_fpga_top (
     // This block gives the input registers a defined value at power-up
     initial for (k = 0; k < 12; k = k + 1) inr[k] = 8'd0;
 
-    // This block synchronises the buttons, stores the MCU writes, makes the start pulse and counts finished jobs
+    // This block stores the MCU writes, makes the start pulse and counts finished jobs
     always @(posedge clk) begin
-        // Two-flop synchroniser of button B
-        b1s <= {b1s[0], btn1};
-        // Two-flop synchroniser of button A
-        b2s <= {b2s[0], btn2};
         // The start pulse lasts one clock
         start <= 1'b0;
         // Remember busy
@@ -120,8 +121,8 @@ module flight_fpga_top (
             16'h0112: usr_rdata = pitch_m[7:0];
             // Measured pitch, high byte
             16'h0113: usr_rdata = pitch_m[15:8];
-            // Buttons: bit 0 = B (btn1), bit 1 = A (btn2), 1 = pressed
-            16'h0140: usr_rdata = {6'd0, ~b2s[1], ~b1s[1]};
+            // Buttons: bit 0 = B, bit 1 = A, bit 2..5 = Up, Down, Left, Right, 1 = pressed
+            16'h0140: usr_rdata = {p_right, p_left, p_down, p_up, pressed2, pressed1};
             // Bitstream ID
             16'h0141: usr_rdata = BITSTREAM_ID;
             // Nothing else is mapped
@@ -133,6 +134,13 @@ module flight_fpga_top (
     assign led1 = ~busy;
     // LED 2 toggles with every finished job (active low)
     assign led2 = ~jobs[0];
+
+    // This contains the instantiation for the six debounced buttons
+    gb_buttons u_btns (
+        .clk(clk),
+        .b_n(btn1), .a_n(btn2), .up_n(btn_up), .down_n(btn_down), .left_n(btn_left), .right_n(btn_right),
+        .b(pressed1), .a(pressed2), .up(p_up), .down(p_down), .left(p_left), .right(p_right)
+    );
 
     // This contains the instantiation for the flight engine
     flight_engine #(.NV(NV)) u_eng (

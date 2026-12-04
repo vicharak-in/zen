@@ -1,5 +1,5 @@
 # tetris_view.py - reads the Tetris state from the FPGA and turns it into the text line for the PC (no game rules here: the game runs in the FPGA)
-# Register map: fpga/tetris-regs.v in the tetris folder
+# Register map: fpga/tetris_regs.v in the tetris folder
 import binascii
 import fpga
 from frame import overlay

@@ -27,6 +27,6 @@ def read_state(n):
     return buf
 
 
-# The line the display reads: G:<game id>:<the n state bytes as hex>; the display knows the game and draws it
+# The line the display reads: G:<game id>:<the n state bytes as hex>; the display knows the game and draws it (see pc/gameboy_display.py)
 def format_line(gid, n, buf):
     return "G:%d:%s" % (gid, binascii.hexlify(bytes(buf[:n])).decode())

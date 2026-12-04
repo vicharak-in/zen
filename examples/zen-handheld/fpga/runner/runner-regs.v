@@ -1,5 +1,5 @@
-// runner-regs.v - register map the RP2350 reads over the Zen Link (user bus, read only)
-//   0x140        buttons        bit0 = btn1, bit1 = btn2 (1 = pressed)
+// runner_regs.v - register map the RP2350 reads over the Zen Link (user bus, read only)
+//   0x140        buttons        bit0 = B, bit1 = A, bit2 = Up, bit3 = Down, bit4 = Left, bit5 = Right (1 = pressed)
 //   0x141        game ID        4 = Chip Runner (the launcher checks it after loading)
 //   0x150,0x151  hero x         low byte first (pixels, left edge of the box)
 //   0x152        hero y         pixels, top edge of the box
@@ -18,7 +18,7 @@ module runner_regs #(
     parameter NC = 20            // number of coins
 ) (
     input  wire [15:0]   addr,      // user bus address
-    input  wire [1:0]    buttons,   // {btn2, btn1} pressed
+    input  wire [5:0]    buttons,   // {right, left, down, up, A, B} pressed
     input  wire [10:0]   hero_x,
     input  wire [7:0]    hero_y,
     input  wire          ground,
@@ -40,7 +40,7 @@ module runner_regs #(
     // This block selects the byte for the address; unmapped addresses read zero
     always @* begin
         rdata = 8'd0;                                                    // default
-        if (addr == 16'h0140) rdata = {6'd0, buttons};                   // buttons
+        if (addr == 16'h0140) rdata = {2'd0, buttons};                   // buttons
         if (addr == 16'h0141) rdata = 8'd4;                              // game ID
         if (addr == 16'h0150) rdata = hero_x[7:0];                       // hero
         if (addr == 16'h0151) rdata = {5'd0, hero_x[10:8]};

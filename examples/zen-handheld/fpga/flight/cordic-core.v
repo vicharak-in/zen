@@ -1,4 +1,4 @@
-// cordic-core.v - iterative CORDIC, one shift-add step per clock, rotation or vectoring mode
+// cordic_core.v - iterative CORDIC, one shift-add step per clock, rotation or vectoring mode
 // Angles are 16-bit binary angles (65536 = 360 degrees); 15 iterations; the gain K = 1.6468 stays in the result
 //   vec = 0 (rotation):  (x_out, y_out) = K * rotate((x_in, y_in), ang_in), any angle (quadrant pre-rotation inside)
 //   vec = 1 (vectoring): x_out = K * sqrt(x^2 + y^2), ang_out = atan2(y_in, x_in)

@@ -1,6 +1,6 @@
-// tetris-fpga-top.v - board top for Zen Tetris (Zen 4, Trion T4F81 only): the whole game runs in the FPGA
-// Button A (left) is btn2 and button B (right) is btn1, so the board feels right in the hand
-// The RP2350 only reads the frame over the Zen Link (see tetris-regs.v) and forwards it to the PC display
+// tetris_fpga_top.v - board top for Zen Tetris (Zen 8, Trion T8F81): the whole game runs in the FPGA
+// Controls: Left/Right move (hold = repeat), A rotate clockwise, B rotate counter-clockwise, Up hard drop, Down soft drop
+// The RP2350 only reads the frame over the Zen Link (see tetris_regs.v) and forwards it to the PC display
 // Same port list as zink_aes_top.v, so the zink_aes peri.xml and sdc work after renaming to the project name
 // Fabric clock: 25 MHz (PLL x16 / 32), as in zink_aes.sdc
 
@@ -13,14 +13,19 @@ module tetris_fpga_top (
     input  wire [7:0] link_d_in,    // Zen Link data pins, input side
     output wire [7:0] link_d_out,   // Zen Link data pins, output side
     output wire [7:0] link_d_oe,    // Zen Link data pins, output enable
-    input  wire       btn1,         // Button B (right), active low
-    input  wire       btn2,         // Button A (left), active low
+    input  wire       btn1,         // Button B (onboard button 1), active low
+    input  wire       btn2,         // Button A (onboard button 2), active low
+    input  wire       btn_up,       // D-pad Up, active low
+    input  wire       btn_down,     // D-pad Down, active low
+    input  wire       btn_left,     // D-pad Left, active low
+    input  wire       btn_right,    // D-pad Right, active low
     output wire       led1,         // LED 1, active low: lit while btn1 is pressed
     output wire       led2          // LED 2, active low: lit while btn2 is pressed
 );
-    // Debounced levels of the two buttons (1 = pressed)
+    // Debounced levels of the six buttons (1 = pressed): B = pressed1, A = pressed2, then the D-pad
     wire pressed1;
     wire pressed2;
+    wire p_up, p_down, p_left, p_right;
     // Power-on reset: low for the first clocks, so the game starts from a known state
     reg [3:0] por = 4'd0;
     wire rst = ~por[3];
@@ -28,6 +33,8 @@ module tetris_fpga_top (
     wire tick;
     // Game events from the buttons
     wire ev_left, ev_right, ev_rot, ev_drop;
+    // Soft drop level (Down held)
+    wire softd;
     // Game outputs
     wire         busy, over;
     wire [199:0] board;
@@ -63,14 +70,11 @@ module tetris_fpga_top (
     // Unused inputs of the user bus are tied off here so the linter stays quiet
     wire _unused = ^{usr_wr, usr_rd, usr_wdata, ctrl_flat};
 
-    // This contains the instantiation for the debouncer of button B (btn1)
-    btn_debounce u_db1 (
-        .clk(clk), .btn_raw_n(btn1), .pressed(pressed1)
-    );
-
-    // This contains the instantiation for the debouncer of button A (btn2)
-    btn_debounce u_db2 (
-        .clk(clk), .btn_raw_n(btn2), .pressed(pressed2)
+    // This contains the instantiation for the six debounced buttons
+    gb_buttons u_btns (
+        .clk(clk),
+        .b_n(btn1), .a_n(btn2), .up_n(btn_up), .down_n(btn_down), .left_n(btn_left), .right_n(btn_right),
+        .b(pressed1), .a(pressed2), .up(p_up), .down(p_down), .left(p_left), .right(p_right)
     );
 
     // This contains the instantiation for the millisecond tick
@@ -78,22 +82,23 @@ module tetris_fpga_top (
         .clk(clk), .tick(tick)
     );
 
-    // This contains the instantiation for the button logic (A = btn2 = left, B = btn1 = right)
-    tetris_buttons u_buttons (
-        .clk(clk), .tick(tick), .a_in(pressed2), .b_in(pressed1),
-        .ev_left(ev_left), .ev_right(ev_right), .ev_rot(ev_rot), .ev_drop(ev_drop)
+    // This contains the instantiation for the button pad (D-pad, A and B become game events)
+    tetris_pad u_pad (
+        .clk(clk), .tick(tick), .busy(busy),
+        .left(p_left), .right(p_right), .up(p_up), .down(p_down), .a(pressed2), .b(pressed1),
+        .ev_left(ev_left), .ev_right(ev_right), .ev_rot(ev_rot), .ev_drop(ev_drop), .softd(softd)
     );
 
     // This contains the instantiation for the game
     tetris_game u_game (
         .clk(clk), .rst(rst), .tick(tick),
-        .ev_left(ev_left), .ev_right(ev_right), .ev_rot(ev_rot), .ev_drop(ev_drop),
+        .ev_left(ev_left), .ev_right(ev_right), .ev_rot(ev_rot), .ev_drop(ev_drop), .softd(softd),
         .busy(busy), .over(over), .board(board), .mask(mask), .px(px), .py(py), .score(score), .lines(lines), .level(level)
     );
 
     // This contains the instantiation for the register map
     tetris_regs u_regs (
-        .addr(usr_addr), .buttons({pressed2, pressed1}), .board(board), .mask(mask), .px(px), .py(py), .score(score),
+        .addr(usr_addr), .buttons({p_right, p_left, p_down, p_up, pressed2, pressed1}), .board(board), .mask(mask), .px(px), .py(py), .score(score),
         .lines(lines), .level(level), .over(over), .seq(seq), .busy(busy), .rdata(usr_rdata)
     );
 

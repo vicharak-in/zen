@@ -1,4 +1,4 @@
-// chess-game.v - the Chess core plus its timers: one game tick every 33 ms, a pause after the start (and after a lost life), the restart after game over
+// chess_game.v - the Chess core plus its timers: one game tick every 33 ms, a pause after the start (and after a lost life), the restart after game over
 
 `default_nettype none
 
@@ -6,15 +6,20 @@ module chess_game (
     input  wire         clk,        // fabric clock
     input  wire         rst,        // synchronous reset
     input  wire         tick,       // one-clock pulse every millisecond
-    input  wire         a_held,     // button A held
-    input  wire         b_held,     // button B held
+    input  wire         k_a,        // button A held: pick up / play
+    input  wire         k_b,        // button B held: put back
+    input  wire         k_u,        // D-pad up held
+    input  wire         k_d,        // D-pad down held
+    input  wire         k_l,        // D-pad left held
+    input  wire         k_r,        // D-pad right held
+    input  wire [7:0]   bk_tag,     // book answer: the ply it is for
+    input  wire         bk_ok,      // book answer: a move is given
+    input  wire [13:0]  bk_mv,      // book answer: {from, to, promo}
+    output wire         bk_req,     // the computer waits for a book answer
+    output wire [7:0]   ply,        // game ply
     output wire         busy,       // core busy
     output wire         over,       // game over
-    output wire [40*8-1:0] state,  // state bytes for the register map
-    input  wire         u_wr,       // user bus write strobe
-    input  wire [15:0]  u_addr,     // user bus address
-    input  wire [7:0]   u_wdata,    // user bus write data
-    output wire [31:0]  svc_o       // service status for the RP2350
+    output wire [40*8-1:0] state   // state bytes for the register map
 );
     // Pulses into the core
     reg  ev_tick = 1'b0;
@@ -61,9 +66,9 @@ module chess_game (
 
     // This contains the instantiation for the Chess core
     chess_core u_core (
-        .clk(clk), .rst(rst), .restart(restart), .ev_tick(ev_tick), .a_in(a_held), .b_in(b_held),
-        .busy(busy), .over(over), .hold_p(hold_p), .state_o(state),
-        .u_wr(u_wr), .u_addr(u_addr), .u_wdata(u_wdata), .svc_o(svc_o)
+        .clk(clk), .rst(rst), .restart(restart), .ev_tick(ev_tick), .k_a(k_a), .k_b(k_b), .k_u(k_u), .k_d(k_d), .k_l(k_l), .k_r(k_r),
+        .bk_tag(bk_tag), .bk_ok(bk_ok), .bk_mv(bk_mv), .bk_req(bk_req), .ply_o(ply),
+        .busy(busy), .over(over), .hold_p(hold_p), .state_o(state)
     );
 endmodule
 

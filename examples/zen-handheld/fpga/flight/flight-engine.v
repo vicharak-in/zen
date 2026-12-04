@@ -1,4 +1,4 @@
-// flight-engine.v - 3D plane transform engine built on one shared CORDIC core
+// flight_engine.v - 3D plane transform engine built on one shared CORDIC core
 // One start pulse runs a whole job:
 //   1. vectoring: roll  = atan2(ay, az), xm = K*sqrt(ay^2 + az^2)
 //   2. vectoring: pitch = atan2(-ax, sqrt(ay^2 + az^2)); y is scaled by K with shift-add so both gains match

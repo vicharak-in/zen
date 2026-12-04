@@ -1,4 +1,4 @@
-// tetris-core.v - the Tetris game rules in hardware: board, falling piece, rotation with wall kicks, 7-bag, line clear, score and level
+// tetris_core.v - the Tetris game rules in hardware: board, falling piece, rotation with wall kicks, 7-bag, line clear, score and level
 // The same rules as model/tetris_game.py (the reference model): the simulation in fpga/sim compares the two cell by cell
 // Small on purpose: one board row is read and one row is written per clock, so every test takes a few clocks
 // Events come in as one-clock pulses; the core works on one event at a time and shows busy while it does

@@ -8,8 +8,11 @@ module tb_flight;
     wire [7:0] dout, doe;
     wire [7:0] lin = drive ? ld : 8'hZZ;
     flight_fpga_top dut (.clk(clk), .link_clk_in(lclk), .link_csn_in(lcsn), .link_d_in(ld), .link_d_out(dout), .link_d_oe(doe),
-                    .btn1(1'b1), .btn2(1'b0), .led1(), .led2());
+                    .btn1(1'b1), .btn2(1'b0), .btn_up(1'b1), .btn_down(1'b1), .btn_left(1'b1), .btn_right(1'b1), .led1(), .led2());
     always #20 clk = ~clk;                 // 25 MHz
+    // Short debounce for the simulation: the top now debounces every button for 10 ms, longer than this whole test
+    defparam dut.u_btns.u_a.CNT_MAX = 18'd15;
+    defparam dut.u_btns.u_b.CNT_MAX = 18'd15;
     localparam HP = 160;                   // link half period (ns)
 
     reg [15:0] vec [0:NT*NW-1];

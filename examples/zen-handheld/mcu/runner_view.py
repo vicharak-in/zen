@@ -1,5 +1,5 @@
 # runner_view.py - reads the Mario Lite state from the FPGA and makes the text line for the display
-# No game rules here: the game runs in the FPGA. Register map: runner/runner-regs.v
+# No game rules here: the game runs in the FPGA. Register map: runner/runner_regs.v
 import binascii
 import fpga
 

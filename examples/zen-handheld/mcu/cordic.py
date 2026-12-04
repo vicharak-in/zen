@@ -1,4 +1,4 @@
-# cordic.py - bit-exact model of the FPGA flight engine (flight-engine.v / cordic-core.v).
+# cordic.py - bit-exact model of the FPGA flight engine (flight_engine.v / cordic_core.v).
 # Plain integers only, so the same file runs on the PC (reference for the simulation) and on the
 # RP2350 MicroPython (software fallback with the identical API and identical results).
 # Angles are 16-bit binary angles: 65536 = 360 degrees.  Datapath 20 bit, 3 guard bits (<<3). Vertex ROM is pre-scaled by 1/K^3: every rotation stage scales the whole vector by K (the idle axis through shift-add mulk).

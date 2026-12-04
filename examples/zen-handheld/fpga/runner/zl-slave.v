@@ -1,4 +1,4 @@
-// zl-slave.v - Zen Link bus slave (FPGA side of the RP2350 <-> Trion link).
+// zl_slave.v - Zen Link bus slave (FPGA side of the RP2350 <-> Trion link).
 // Decodes link frames from the RP2350 into a simple CPU-style register bus.
 // Everything runs in the FPGA 'clk' domain: the link CLK and CS_N are treated as
 // ordinary data inputs, synchronised and edge-detected (no logic is clocked by

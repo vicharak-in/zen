@@ -1,4 +1,4 @@
-// btn-debounce.v - two-flop synchroniser and debouncer for one active-low button
+// btn_debounce.v - two-flop synchroniser and debouncer for one active-low button
 
 `default_nettype none
 

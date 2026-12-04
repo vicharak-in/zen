@@ -1,7 +1,7 @@
-// gb-menu-top.v - the menu bitstream of the Zen handheld (Zen 4, Trion T4F81): only the two buttons and the Zen Link
-// The RP2350 shows the game menu and reads the buttons from register 0x140 (bit0 = btn1, bit1 = btn2, 1 = pressed); register 0x141 is the bitstream ID (1 = menu)
-// Same port list as the games, so the same peri.xml and sdc work after renaming to the project name
-// Fabric clock: 25 MHz (PLL x16 / 32), as in zink_aes.sdc
+// gb_menu_top.v - the menu bitstream of the Zen handheld (Zen 8, Trion T8F81): only the six buttons and the Zen Link
+// The RP2350 shows the game menu and reads the buttons from register 0x140 (bit0 = B, bit1 = A, bit2 = Up, bit3 = Down, bit4 = Left, bit5 = Right, 1 = pressed); register 0x141 is the bitstream ID (1 = menu)
+// Same port list as the games, so the same peri.xml pattern and sdc work after renaming to the project name
+// Fabric clock: 25 MHz (PLL x16 / 32)
 
 `default_nettype none
 
@@ -12,14 +12,19 @@ module gb_menu_top (
     input  wire [7:0] link_d_in,    // Zen Link data pins, input side
     output wire [7:0] link_d_out,   // Zen Link data pins, output side
     output wire [7:0] link_d_oe,    // Zen Link data pins, output enable
-    input  wire       btn1,         // Button B, active low
-    input  wire       btn2,         // Button A, active low
-    output wire       led1,         // LED 1, active low: lit while btn1 is pressed
-    output wire       led2          // LED 2, active low: lit while btn2 is pressed
+    input  wire       btn1,         // Button B (onboard button 1), active low
+    input  wire       btn2,         // Button A (onboard button 2), active low
+    input  wire       btn_up,       // D-pad Up, active low
+    input  wire       btn_down,     // D-pad Down, active low
+    input  wire       btn_left,     // D-pad Left, active low
+    input  wire       btn_right,    // D-pad Right, active low
+    output wire       led1,         // LED 1, active low: lit while B is pressed
+    output wire       led2          // LED 2, active low: lit while A is pressed
 );
-    // Debounced levels of the two buttons (1 = pressed)
+    // Debounced levels of the six buttons (1 = pressed): B = pressed1, A = pressed2, then the D-pad
     wire pressed1;
     wire pressed2;
+    wire p_up, p_down, p_left, p_right;
     // Zen Link control and status words (not used by this design)
     wire [31:0] ctrl_flat;
     wire [31:0] stat_flat = 32'd0;
@@ -37,21 +42,18 @@ module gb_menu_top (
     // This block is the register map: 0x140 gives the buttons, 0x141 the bitstream ID (1 = menu), every other address reads zero
     always @* begin
         usr_rdata = 8'd0;                                  // Default: unmapped address reads zero
-        if (usr_addr == 16'h0140) usr_rdata = {6'd0, pressed2, pressed1};   // Bit 0 = btn1, bit 1 = btn2
+        if (usr_addr == 16'h0140) usr_rdata = {2'd0, p_right, p_left, p_down, p_up, pressed2, pressed1};   // Buttons
         if (usr_addr == 16'h0141) usr_rdata = 8'd1;        // Menu ID
     end
 
     // Unused inputs of the user bus are tied off here so the linter stays quiet
     wire _unused = ^{usr_wr, usr_rd, usr_wdata, ctrl_flat};
 
-    // This contains the instantiation for the debouncer of btn1
-    btn_debounce u_db1 (
-        .clk(clk), .btn_raw_n(btn1), .pressed(pressed1)
-    );
-
-    // This contains the instantiation for the debouncer of btn2
-    btn_debounce u_db2 (
-        .clk(clk), .btn_raw_n(btn2), .pressed(pressed2)
+    // This contains the instantiation for the six debounced buttons
+    gb_buttons u_btns (
+        .clk(clk),
+        .b_n(btn1), .a_n(btn2), .up_n(btn_up), .down_n(btn_down), .left_n(btn_left), .right_n(btn_right),
+        .b(pressed1), .a(pressed2), .up(p_up), .down(p_down), .left(p_left), .right(p_right)
     );
 
     // This contains the instantiation for the Zen Link slave

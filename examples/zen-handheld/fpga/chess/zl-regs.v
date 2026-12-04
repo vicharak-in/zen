@@ -1,4 +1,4 @@
-// zl-regs.v - Zen Link register bank.
+// zl_regs.v - Zen Link register bank.
 // Byte-address map (all registers are 8 bit):
 //   0x00        ID       RO   8'h5A
 //   0x01        ID_INV   RO   ~ID (8'hA5), so a floating or stuck bus cannot pass for a link
@@ -6,7 +6,7 @@
 //   0x03        VERSION  RO   8'h01
 //   0x10+i      CTRL[i]  RW   written by the MCU, wired out to your Verilog (i < NCTRL <= 16)
 //   0x20+j      STAT[j]  RO   driven by your Verilog, read by the MCU     (j < NSTAT <= 16)
-//   0x100+      not handled here - goes to the user bus in zen-link.v
+//   0x100+      not handled here - goes to the user bus in zen_link.v
 // Unmapped addresses inside 0x00-0xFF read as zero and ignore writes.
 
 module zl_regs #(
