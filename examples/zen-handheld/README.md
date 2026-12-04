@@ -10,7 +10,7 @@ buttons -> Trion (debounce, register 0x140) -> Zen Link -> RP2350 (game logic) -
 
 | Folder | Contents |
 |---|---|
-| `fpga/` | `tetris_zink_top.v`, `btn_debounce.v` (Verilog for Efinity) |
+| `fpga/` | `tetris_zink_top.v`, `btn-debounce.v` (Verilog for Efinity) |
 | `mcu/` | `tetris_main.py`, `buttons.py`, `tetris_game.py`, `loader_main.py`, `boot_main.py` (MicroPython, copied to the board) |
 | `pc/` | `tetris_display.py` (pygame + pyserial), `test_game.py` (game tests on the PC) |
 
@@ -29,8 +29,8 @@ A long press is a press held for 450 ms (`HOLD_MS` in `buttons.py`). Holding doe
 
 1. Make a new Efinity project named `tetris_zink` for the T4F81.
 2. Copy `zink_aes/zink_aes.peri.xml` and `zink_aes/zink_aes.sdc` into the project and rename them to `tetris_zink.peri.xml` and `tetris_zink.sdc`. The periphery file name must match the project name. The buttons are already set up there: `btn1` on GPIOR_15 and `btn2` on GPIOR_16, weak pull-up, active low.
-3. Copy `zen_link.v`, `zl_slave.v` and `zl_regs.v` from `aesxzen/rtl/zink/`.
-4. Add `fpga/tetris_zink_top.v` and `fpga/btn_debounce.v`.
+3. Copy `zen-link.v`, `zl-slave.v` and `zl-regs.v` from `aesxzen/rtl/zink/`.
+4. Add `fpga/tetris_zink_top.v` and `fpga/btn-debounce.v`.
 5. Set the top module to `tetris_zink_top`, synthesise, and load the bitstream.
 
 The fabric clock is 25 MHz. The debouncer's default count (249999) gives 10 ms at that rate. If you use a 50 MHz clock, change `CNT_MAX` to `18'd499999`.

@@ -1,6 +1,6 @@
 # chess_view.py - Chess on the Zen 4: the game, the rules and the legal-move generator run in the FPGA; this file reads the state for the display
 # and, on the computer's turn, runs the search (chess_engine.py) that asks the FPGA for the legal moves of every position it looks at.
-# Register map: chess/chess_regs.v (40 state bytes from 0x150, then {seq, busy}); move service at 0x180..0x1AF (see chess_engine.py)
+# Register map: chess/chess-regs.v (40 state bytes from 0x150, then {seq, busy}); move service at 0x180..0x1AF (see chess_engine.py)
 import fpga
 import arcade_view
 import chess_engine

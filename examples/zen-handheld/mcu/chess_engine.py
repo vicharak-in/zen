@@ -1,5 +1,5 @@
 # chess_engine.py - the computer's search for Chess on the Zen 4: the RP2350 runs the search loop, the FPGA lists the legal moves
-# The FPGA (chess/chess_core.v) holds the rules: for any position written to it, it hands back every legal move in a fixed order
+# The FPGA (chess/chess-core.v) holds the rules: for any position written to it, it hands back every legal move in a fixed order
 # (castling, en passant, promotion and the king-safety test are all done in hardware). This file keeps the position stack and the
 # alpha-beta search, plays moves on a copy (make) and scores leaves by material, like model/chess_game.py (which it is checked against).
 # Register map (user bus): 0x180..0x19F scratch board, 0x1A0..0x1A5 scratch details, 0x1A8 go / status, 0x1A9 next, 0x1AC play, 0x1AD..0x1AF move

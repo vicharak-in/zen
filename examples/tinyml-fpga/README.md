@@ -8,10 +8,10 @@ tinyml-fpga/
 │   └── zink/            zen-link.v, zl-slave.v, zl-regs.v (the Zink core)
 ├── sim/                 tb-tinyml.v (self-checking testbench), run-sim.sh (regression), fake_fpga.py + test-driver.py (tests the RP runtime on the PC)
 ├── firmware/
-│   ├── RP2350/          MicroPython for the board: tinyml_zink.py (runtime), sensor_tml.py, bmi323.py, digits-board.py, record-motions.py,
+│   ├── RP2350/          MicroPython for the board: tinyml_zink.py (runtime), sensor_tml.py, bmi323.py, digits_board.py, record-motions.py,
 │   │                    and the model files model-demo.tml, model-digits.tml, model-sensor.tml, labels.txt, digits-test.bin
 │   └── pc-tools/        PC side: tinyml_model.py (golden model, quantiser, packer, .tml writer), demo-mlp.py (train + compact),
-│                        gen_vectors.py (test vectors), train_digits.py, train-sensor.py, sensor-data.csv
+│                        gen-vectors.py (test vectors), train-digits.py, train-sensor.py, sensor-data.csv
 ├── tinyml-fpga.xml       Efinity project (T4F81, top = tml_zink_top)
 ├── tinyml-fpga.peri.xml  pins and PLL (same as the other Zink examples)
 ├── sdc/                 tinyml-fpga.sdc
@@ -19,7 +19,7 @@ tinyml-fpga/
 └── README.md
 ```
 
-Python modules that other scripts import keep underscores in their file names (`tinyml_model.py`, `tinyml_zink.py`, `gen_vectors.py`, `train_digits.py`, `sensor_tml.py`, `bmi323.py`, `fake_fpga.py`), because a hyphen cannot appear in an `import` name.
+Python modules that other scripts import keep underscores in their file names (`tinyml_model.py`, `tinyml_zink.py`, `sensor_tml.py`, `bmi323.py`, `fake_fpga.py`), because a hyphen cannot appear in an `import` name.
 
 ## What it computes
 

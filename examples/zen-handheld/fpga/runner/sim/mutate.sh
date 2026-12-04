@@ -3,9 +3,9 @@
 cd "$(dirname "$0")"
 run() {
   name="$1"; from="$2"; to="$3"
-  sed "s/$from/$to/" ../runner_core.v > /tmp/mut_core.v
-  if cmp -s ../runner_core.v /tmp/mut_core.v; then echo "NOT APPLIED: $name"; return; fi
-  iverilog -g2005 -o /tmp/tb_mut tb_runner_core.v /tmp/mut_core.v && vvp /tmp/tb_mut > /tmp/mut.log
+  sed "s/$from/$to/" ../runner-core.v > /tmp/mut_core.v
+  if cmp -s ../runner-core.v /tmp/mut_core.v; then echo "NOT APPLIED: $name"; return; fi
+  iverilog -g2005 -o /tmp/tb_mut tb-runner-core.v /tmp/mut_core.v && vvp /tmp/tb_mut > /tmp/mut.log
   if python3 check_runner.py /tmp/mut.log > /dev/null 2>&1; then echo "MISSED: $name"; else echo "caught: $name"; fi
 }
 # Equivalent mutant: enemies stand on the ground, so the feet can never be more than 10 pixels into one; a limit of 11 or 12 behaves the same

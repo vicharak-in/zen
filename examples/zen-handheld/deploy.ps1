@@ -4,11 +4,11 @@
 param([string]$Port = "COM4", [string]$FpgaMpy = "fpga.mpy", [string]$BitsDir = ".\bitstream")
 # Bitstream file of every game and the name it gets in the board's flash
 $bits = @(
-  @("gb_menu.hex.bin",       "menu.hex.bin"),
-  @("tetris_fpga.hex.bin",   "tetris.hex.bin"),
-  @("runner_fpga.hex.bin",   "runner.hex.bin"),
-  @("chess_fpga.hex.bin",    "chess.hex.bin"),
-  @("flight_fpga.hex.bin",   "flight.hex.bin"))
+  @("gb-menu.hex.bin",       "menu.hex.bin"),
+  @("tetris-fpga.hex.bin",   "tetris.hex.bin"),
+  @("runner-fpga.hex.bin",   "runner.hex.bin"),
+  @("chess-fpga.hex.bin",    "chess.hex.bin"),
+  @("flight-fpga.hex.bin",   "flight.hex.bin"))
 # The link module of the Zen board
 python -m mpremote connect $Port cp $FpgaMpy :fpga.mpy
 # Copy every bitstream that exists
