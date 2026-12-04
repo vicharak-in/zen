@@ -12,13 +12,13 @@ DUMMY_BYTES = 10
 CDONE_TRIES = 500
 SETTLE_MS = 5
 
-# Configuration pins of the Zen board: clock 1 (CCK), data in 0 (CDI), unused data out 3
-PIN_CCK, PIN_CDI, PIN_MISO = 1, 0, 3
+# Configuration pins of the Zen board: clock 2 (CCK), data in 3 (CDI), unused data out 0
+PIN_CCK, PIN_CDI, PIN_MISO = 2, 3, 0
 # PIO state machine used for the fast path (8 = first state machine of PIO2) and its clock: 4 PIO cycles per bit, so 75 MHz = 18.75 Mbit/s
 SM_ID = 8
 SM_FREQ = 75_000_000
 # Slave-select strap (low = passive mode), the done flag from the FPGA and the FPGA reset
-ss = machine.Pin(2, machine.Pin.OUT, value=0)
+ss = machine.Pin(1, machine.Pin.OUT, value=0)
 cdone = machine.Pin(4, machine.Pin.IN, machine.Pin.PULL_UP)
 creset = machine.Pin(5, machine.Pin.OUT, value=1)
 # File read buffer, made once so every load reuses it

@@ -5,7 +5,7 @@ registers from Verilog. 8-bit registers, 10 wires, no clock-domain crossing. In 
 
 New here? [USING_ZINK.md](./USING_ZINK.md) shows how to connect your own design, with two worked examples: [zink-pwm](../../examples/zink-pwm) and [zink-alu](../../examples/zink-alu).
 
-## Pins (Zen Link header, hardware V1.0 R0.1)
+## Pins (Zen Link header, hardware V1.0 R0.2)
 
 | Signal | Efinity GPIO | T4F81 package pin | RP2350 GPIO | Direction | Note |
 |---|---|---|---|---|---|
@@ -13,10 +13,10 @@ New here? [USING_ZINK.md](./USING_ZINK.md) shows how to connect your own design,
 | D1 | GPIOL_03 | G4 | 25 | bidir | |
 | D2 | GPIOL_05 | J3 | 26 | bidir | |
 | D3 | GPIOL_07 | G3 | 27 | bidir | |
-| D4 | GPIOL_04 | F4 | 0 | bidir | FPGA SPI config pin SI |
-| D5 | GPIOL_02 | H4 | 1 | bidir | FPGA SPI config pin SCLK |
-| D6 | GPIOL_01 | J4 | 2 | bidir | FPGA SPI config pin CS |
-| D7 | GPIOL_06 | H3 | 3 | bidir | FPGA SPI config pin SO |
+| D4 | GPIOL_06 | H3 | 0 | bidir | FPGA SPI config pin SO |
+| D5 | GPIOL_01 | J4 | 1 | bidir | FPGA SPI config pin CS |
+| D6 | GPIOL_02 | H4 | 2 | bidir | FPGA SPI config pin SCLK |
+| D7 | GPIOL_04 | F4 | 3 | bidir | FPGA SPI config pin SI |
 | CLK | GPIOL_09 | J2 | 28 | RP -> FPGA | driven by the RP2350, idle low. The Zen sheet says GPIOL_08, but Efinity's T4F81 package file maps J2 to GPIOL_09 |
 | CS_N | GPIOL_10 | H2 | 29 | RP -> FPGA | idle high |
 | CDONE | (config pin) | | 4 | FPGA -> RP | `fpga.ready()` |

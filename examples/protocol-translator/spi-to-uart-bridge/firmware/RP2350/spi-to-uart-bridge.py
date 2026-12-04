@@ -1,8 +1,8 @@
 # PORT of the Shrike spi_to_uart_bridge test script for the RP2350 on the Vicharak Zen 4.
 # - shrike.flash() is gone: load the bitstream with Efinity (the FPGA is not flashed from MicroPython here).
 # - The UART is set to UART1 on GPIO24 (TX) / GPIO25 (RX), wired to the FPGA pads GPIOL_00 (rx) and GPIOL_03 (tx).
-# - SPI needs no wires: RP2350 GPIO2 (SCK), GPIO3 (MOSI), GPIO0 (MISO), GPIO1 (CS) are Zen link wires to the FPGA pads GPIOL_01 (spi_sck), GPIOL_06 (spi_mosi),
-#   GPIOL_04 (spi_miso) and GPIOL_02 (spi_cs), so the Shrike pin numbers below are unchanged. fpga_ready is on header pad R-05 (LED 1 shows it).
+# - SPI needs no wires: RP2350 GPIO2 (SCK), GPIO3 (MOSI), GPIO0 (MISO), GPIO1 (CS) are Zen link wires to the FPGA pads GPIOL_02 (spi_sck), GPIOL_04 (spi_mosi),
+#   GPIOL_06 (spi_miso) and GPIOL_01 (spi_cs), so the Shrike pin numbers below are unchanged. fpga_ready is on header pad R-05 (LED 1 shows it).
 # - Anything that pokes RP2040 registers with mem32 (I2C slave emulation) uses RP2040 addresses and needs the RP2350 addresses before it can work.
 
 """

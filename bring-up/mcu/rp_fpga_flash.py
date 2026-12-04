@@ -9,11 +9,11 @@ DUMMY_BYTES = 10
 
 spi = machine.SoftSPI(baudrate=16_000_000,
                       polarity=0, phase=0,
-                      sck=machine.Pin(1),    # CCK
-                      mosi=machine.Pin(0),   # CDI
-                      miso=machine.Pin(3))   # unused, dummy
+                      sck=machine.Pin(2),    # CCK
+                      mosi=machine.Pin(3),   # CDI
+                      miso=machine.Pin(0))   # unused, dummy
 
-ss     = machine.Pin(2, machine.Pin.OUT, value=0)
+ss     = machine.Pin(1, machine.Pin.OUT, value=0)
 cdone  = machine.Pin(4, machine.Pin.IN, machine.Pin.PULL_UP)
 creset = machine.Pin(5, machine.Pin.OUT, value=1)
 

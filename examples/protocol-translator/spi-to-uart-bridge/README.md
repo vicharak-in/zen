@@ -31,10 +31,10 @@ Set in `spi-to-uart-bridge.peri.xml`. Pads marked verified were used in the hard
 | Signal | FPGA pad | Mode | Status | Notes |
 | --- | --- | --- | --- | --- |
 | `clock input (to PLL)` | GPIOL_20 | input | verified | clock oscillator |
-| `spi_sck` | GPIOL_01 | input | verified | RP2350 GPIO2 (no wire) |
-| `spi_cs` | GPIOL_02 | input | verified | RP2350 GPIO1 (no wire) |
-| `spi_mosi` | GPIOL_06 | input | verified | RP2350 GPIO3 (no wire) |
-| `spi_miso` | GPIOL_04 | output | verified | RP2350 GPIO0 (no wire) |
+| `spi_sck` | GPIOL_02 | input | verified | RP2350 GPIO2 (no wire) |
+| `spi_cs` | GPIOL_01 | input | verified | RP2350 GPIO1 (no wire) |
+| `spi_mosi` | GPIOL_04 | input | verified | RP2350 GPIO3 (no wire) |
+| `spi_miso` | GPIOL_06 | output | verified | RP2350 GPIO0 (no wire) |
 | `uart_rx` | GPIOL_00 | input | verified | RP2350 GPIO24 |
 | `uart_tx` | GPIOL_03 | output | verified | RP2350 GPIO25 |
 | `fpga_ready` | GPIOR_05 | output | verified | header pad R-05 |
