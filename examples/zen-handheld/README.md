@@ -1,80 +1,47 @@
-# Zen Tetris
+# Zen Handheld
 
-Tetris on the Vicharak Zen 4 board. The two buttons go to the Trion FPGA, the FPGA passes their state to the RP2350 over the Zen Link, the RP2350 runs the game, and the PC only draws the board.
+Run FPGA games on a Zen R4 and draw them on an SPI TFT attached to the RP2350B. The FPGA handles the two onboard buttons and game logic. The RP2350B selects and loads bitstreams, reads game state over Zen Link, and renders to the screen. USB is used for deployment and logs; a PC display app is not required.
 
-```
-buttons -> Trion (debounce, register 0x140) -> Zen Link -> RP2350 (game logic) -> USB serial -> PC (pygame window)
-```
+## Hardware and wiring
 
-## Folder layout
+Use **Zen R4 (Trion T4F81)** with Arm MicroPython, a compatible `fpga.mpy`, a USB data cable, and a 240 × 320 SPI ILI9341 TFT module suitable for 3.3 V power and signals. Confirm the header locations for your board before wiring. The checked-in `mcu/spi_display.py` uses these **RP2350B GPIO numbers**, not FPGA pad names:
 
-| Folder | Contents |
-|---|---|
-| `fpga/` | `tetris_zink_top.v`, `btn_debounce.v` (Verilog for Efinity) |
-| `mcu/` | `tetris_main.py`, `buttons.py`, `tetris_game.py`, `loader_main.py`, `boot_main.py` (MicroPython, copied to the board) |
-| `pc/` | `tetris_display.py` (pygame + pyserial), `test_game.py` (game tests on the PC) |
+| TFT pin | Connection |
+| --- | --- |
+| `SCK` / `CLK` | GPIO 18 |
+| `MOSI` / `SDI` | GPIO 19 |
+| `DC` | GPIO 20 |
+| `CS` | GPIO 17 |
+| `RST` | 3.3 V by default (`PIN_RST = None`); for software reset, wire a GPIO and set `PIN_RST` to match |
+| `VCC`, `GND` | 3.3 V and common ground |
+| `BL` / `LED` | Follow the module's backlight wiring requirements; the example does not drive it by default |
 
-## Controls
+Leave MISO and touch pins disconnected for the basic demo. Keep the cable short, and lower `BAUD` in `mcu/spi_display.py` if the picture is corrupted. Power off before changing wiring.
 
-| Input | Action |
-|---|---|
-| A tap | move left |
-| B tap | move right |
-| A and B together | rotate |
-| A or B long press | hard drop |
+## Deploy the prebuilt images
 
-A long press is a press held for 450 ms (`HOLD_MS` in `buttons.py`). Holding does not repeat a move, so tap for each column.
+1. Install `mpremote` with `python -m pip install mpremote`. List ports with `python -m mpremote connect list` and close any existing serial monitor.
+2. Back up any existing `main.py` before deploying. For example, replace `COM8` with your port and run `python -m mpremote connect COM8 cp :main.py zen-main-backup.py` if that file exists. The [board recovery guide](../../docs/board_recovery.md) explains how to back up other files too.
+3. In PowerShell, from `examples/zen-handheld`, run:
 
-## 1. FPGA
+   ```powershell
+   .\deploy.ps1 -Port COM8 -FpgaMpy ..\..\zink\mcu\fpga.mpy
+   ```
 
-1. Make a new Efinity project named `tetris_zink` for the T4F81.
-2. Copy `zink_aes/zink_aes.peri.xml` and `zink_aes/zink_aes.sdc` into the project and rename them to `tetris_zink.peri.xml` and `tetris_zink.sdc`. The periphery file name must match the project name. The buttons are already set up there: `btn1` on GPIOR_15 and `btn2` on GPIOR_16, weak pull-up, active low.
-3. Copy `zen_link.v`, `zl_slave.v` and `zl_regs.v` from `aesxzen/rtl/zink/`.
-4. Add `fpga/tetris_zink_top.v` and `fpga/btn_debounce.v`.
-5. Set the top module to `tetris_zink_top`, synthesise, and load the bitstream.
+   Deployment installs `mcu/boot_main_b.py` as `main.py`, copies the display and game modules, renames the bitstreams on the board as shown below, and resets the RP2350B. If the script reports a missing file or serial error, correct it and rerun before testing.
 
-The fabric clock is 25 MHz. The debouncer's default count (249999) gives 10 ms at that rate. If you use a 50 MHz clock, change `CNT_MAX` to `18'd499999`.
+| Included file in `bitstream/` | Name on the board |
+| --- | --- |
+| `gb_menu.hex.bin` | `menu.hex.bin` |
+| `tetris_fpga.hex.bin` | `tetris.hex.bin` |
+| `runner_fpga.hex.bin` | `runner.hex.bin` |
+| `chess_fpga.hex.bin` | `chess.hex.bin` |
+| `flight_fpga.hex.bin` | `flight.hex.bin` |
 
-Before the first build, check the two pad numbers against the silkscreen of your board.
+On startup the TFT should show the launcher menu. In the menu, **A (FPGA `btn2`)** moves through the list, and **B (`btn1`)** opens the selected game or app. Hold both for about two seconds in a game or app to return to the menu. The camera app requires extra hardware; it is not needed for the TFT game demos.
 
-## 2. Board
+## Rebuild and diagnose
 
-The FPGA is configured by the RP2350, which reads the bitstream file from its own flash. Compiling in Efinity alone changes nothing on the board. Do not copy the game over the board's `main.py`: that file is the loader.
-
-```
-cd zen_tetris
-python -m mpremote connect COM8 cp fpga\outflow\tetris_zink.hex.bin :tetris_zink.hex.bin
-cd mcu
-python -m mpremote connect COM8 run loader_main.py       (expect: sent 167580 bytes, CDONE = 1)
-python -m mpremote connect COM8 run button_test.py       (expect: Link ID 90, buttons=1 / 2 / 3 when pressed)
-python -m mpremote connect COM8 cp tetris_game.py :
-python -m mpremote connect COM8 cp buttons.py :
-python -m mpremote connect COM8 cp tetris_main.py :
-python -m mpremote connect COM8 cp loader_main.py :
-python -m mpremote connect COM8 cp boot_main.py :main.py
-python -m mpremote connect COM8 reset
-```
-
-After this, every power-up loads the FPGA and starts the game. Close `mpremote` before starting the PC display, because the display needs the serial port.
-
-## 3. PC display
-
-```
-pip install pygame pyserial
-python pc/tetris_display.py COM5          (Windows; use your port)
-python pc/tetris_display.py /dev/ttyACM0  (Linux)
-```
-
-## 4. Tests on the PC
-
-No board needed. Run from the `pc` folder:
-
-```
-python test_game.py
-```
-
-## Notes
-
-- The frame is 25 bytes of board data, sent about 30 times a second as a text line starting with `F:`.
-- Soft drop is not included. Gravity speeds up with each level.
-- Game over shows for 3 seconds, then a new game starts.
+- Open the corresponding `.xml` under `fpga/` in Efinity and build for the T4F81. For Windows PowerShell, `compile_all.ps1` runs the five projects with the Efinity install path set at the top of the script. Copy a freshly built `outflow/*.hex.bin` into `bitstream/` under the expected filename before redeploying.
+- If a game does not load, open the runtime serial port and compare the filename and `CDONE`, link, and game-ID values with the ones the loader expects. A valid Zen Link signature alone does not identify the game. If the TFT stays blank, check power, backlight, `DC`, `CS`, and reset wiring first.
+- The Runner and Tetris randomized regression scripts reference Python models (`runner_game` and `tetris_game`) that are absent from this checkout. The prebuilt deployment does not require those models. Chess has a standalone computer-turn test, but the move-generator regression needs additional vectors. See [Example compatibility](../../docs/example_compatibility.md) for the scope of available verification.

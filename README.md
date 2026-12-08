@@ -47,7 +47,7 @@ See the [Zen Link guide](docs/zen_link.md), [Protocol Specification](zink/docs/P
 
 ## Quick Start
 
-Follow [Run your first design](docs/getting_started.md) to connect your R4 or R8 and load a device-matched LED/button design. Then [build and modify an FPGA design](docs/generating_your_first_bitstream.md) or [control the FPGA from MicroPython](docs/micropython_and_zen_link.md) on R4. If a step fails, check [Troubleshooting](docs/troubleshooting.md).
+Follow [Run your first design](docs/getting_started.md) to load an LED/button design on R4 or R8 using MicroPython, Arduino, or the Raspberry Pi Pico SDK. Then [build and modify an FPGA design](docs/generating_your_first_bitstream.md) or [control the FPGA over Zen Link](docs/micropython_and_zen_link.md) on R4. If a step fails, check [Troubleshooting](docs/troubleshooting.md).
 
 ## Repository Structure
 
@@ -65,7 +65,7 @@ zen/
 
 ## Examples
 
-Browse the [example catalog](docs/examples.md) for projects grouped by what you want to build. Check the example's board target before loading a bitstream.
+Browse [examples by difficulty](docs/examples.md), from LED blink and PWM to protocol bridges, processors, and handheld projects. Check the example's board target before loading a bitstream.
 
 ## Documentation
 

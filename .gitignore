@@ -1,3 +1,4 @@
 /build/
 /docs/_build/
 /docs/__pycache__/
+/bring-up/mcu/native/build/

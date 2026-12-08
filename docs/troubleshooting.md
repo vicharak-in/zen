@@ -9,15 +9,20 @@ Work through these checks in order. A later test tells you little if an earlier 
 | `CDONE = 1` after loading | The FPGA reported configuration done. | Check the behavior you expect from this image. |
 | `fpga.link_ok()` is `True` | The common Zen Link ID registers respond. | Check an application-specific status value or visible behavior. |
 
-## USB port or REPL isn't working
+## USB port, firmware upload, or REPL isn't working
 
 1. Run `python -m mpremote connect list`, unplug the board, then repeat after reconnecting it. Look for the port that appears with the board. If nothing changes, try a known USB data cable and a different port.
 2. Close serial monitors and other programs that may hold the port. Use `python -m mpremote connect PORT repl`, replacing `PORT` with the actual serial device.
 3. If the host detects a device but there's no MicroPython prompt, confirm the microcontroller is running a Zen-compatible RP2350 MicroPython image. If access is denied, check the host's serial port permissions. See [Set up your tools](tools_setup_guide.md).
 
+**Arduino or Pico SDK:** The BOOTSEL drive appears during upload, and a separate USB serial port appears after the firmware boots. Open the latter to view the output. If the sketch or UF2 uploads but you see no logs, check that USB was enabled, select the new port, then reset the board and open your serial monitor within 10 seconds. Close `mpremote` or any other serial monitor before opening a second one.
+
+See [Switch firmware and recover the board](board_recovery.md) for the BOOT button location and MicroPython backup and restore steps.
+
 ## Loader cannot open the image, or CDONE stays low
 
 - **File error:** compare the name in `python -m mpremote fs ls` with the exact `FILE_NAME` in the script you actually ran. A name after the colon in `mpremote cp` is a destination filename on the board.
+- **Wrong embedded image:** for Arduino, open the generated sketch for the selected board and demo, not the template. For Pico SDK, check `ZEN_BOARD`, `ZEN_DEMO`, and any `ZEN_BITSTREAM` override in the selected build directory. Rebuild and upload the new MCU firmware after changing the image.
 - **`CDONE = 0`:** verify R4 versus R8, and use a binary file. Efinity may produce several formats; the tutorials use the binary `.hex.bin`, not textual `.hex`. Copy the file again if its byte count looks wrong. For a custom image, try the [known prebuilt LED/button demo](getting_started.md) to separate a build problem from a board or loading problem.
 - **Works until power-off:** the FPGA image is volatile. Rerun the loader, or install it as the board's `main.py` as described in [the first tutorial](getting_started.md).
 

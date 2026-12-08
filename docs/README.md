@@ -1,6 +1,8 @@
 # Zen documentation source
 
-Follow the [first design tutorial](getting_started.md) to connect the board and load a prebuilt image. Continue by [building and modifying a design](generating_your_first_bitstream.md) and [controlling the FPGA from MicroPython](micropython_and_zen_link.md). If you're stuck, use [Troubleshooting](troubleshooting.md) to find the first failing checkpoint.
+Follow the [first design tutorial](getting_started.md) to load a prebuilt image using MicroPython, Arduino, or the Raspberry Pi Pico SDK. Continue by [building and modifying a design](generating_your_first_bitstream.md) and [controlling the FPGA over Zen Link](micropython_and_zen_link.md). Browse [examples by difficulty](examples.md) for a project, or use [Troubleshooting](troubleshooting.md) to find the first failing checkpoint.
+
+Use [Example compatibility](example_compatibility.md) to check device targets and test coverage. If you need to change or restore firmware, start with [Board recovery](board_recovery.md), then follow the [hardware verification checklist](board_validation.md).
 
 ## Build locally
 

@@ -1,6 +1,6 @@
 # Zen Link protocol and API reference
 
-Use this page when designing a register map, choosing a pulse delay, or debugging a transaction. For a hands-on example first, see [Control the FPGA from MicroPython](micropython_and_zen_link.md).
+Use this page when designing a register map, choosing a pulse delay, or debugging a transaction. For a hands-on example first, see [Control the FPGA over Zen Link](micropython_and_zen_link.md) and choose your MCU toolchain.
 
 ## What goes on the wires
 

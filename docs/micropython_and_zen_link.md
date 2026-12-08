@@ -1,10 +1,16 @@
-# 3. Control the FPGA from MicroPython
+# 3. Control the FPGA over Zen Link
 
 **Goal:** write a value to FPGA hardware, read it back, then send operands to an FPGA arithmetic circuit and check the result. This tutorial uses the checked-in **Zen R4** images. It follows [Run your first design](getting_started.md) and does not require Efinity.
 
-## From Python to an LED
+## From a register write to an LED
 
-The RP2350B runs your Python code. `fpga.mpy` turns a call such as `fpga.write(0x10, 128)` into a Zen Link transaction. The FPGA stores the byte at control register `0x10`, and the PWM circuit uses it as the duty setting. Python does not need to refresh the LED: the circuit keeps running at its own clock rate.
+The RP2350B sends values to the FPGA, which stores them in control registers. The PWM circuit uses register `0x10` as its duty setting. The microcontroller does not refresh the LED: the FPGA generates the waveform continuously. All three paths below use the same register map and check the same results.
+
+::::{tab-set}
+:::{tab-item} MicroPython
+:sync: micropython
+
+Your Python calls go through `fpga.mpy`, which handles the Zen Link transaction for you.
 
 ### Load the PWM design
 
@@ -60,5 +66,48 @@ print(reply[0], bool(reply[1] & 0x02))       # 44 True
 ```
 
 The result is `44` because the 8-bit result wraps at 256 (`300 - 256`). Bit 1 in the flags byte is the carry bit. The addresses `0x10` and `0x11` now hold operands instead of brightness: **the loaded FPGA design defines what application registers mean**. `link_ok()` checks a common Zen Link signature, so a passing check cannot distinguish PWM from ALU.
+:::
+
+:::{tab-item} Arduino IDE
+:sync: arduino
+
+### Set LED brightness and verify it
+
+After completing the Arduino path in [Run your first design](getting_started.md), stage the R4 PWM sketch in a separate generated folder:
+
+```bash
+python bring-up/mcu/native/prepare-demo.py --board r4 --demo pwm --arduino bring-up/mcu/native/build/arduino-pwm
+```
+
+Open `bring-up/mcu/native/build/arduino-pwm/zen_fpga_demo/zen_fpga_demo.ino`. Keep **Generic RP2350**, **RP2350B**, and **ARM** selected, then upload and open the Serial Monitor. Check `CDONE = 1` and `PWM readback: 128 30`. LED 1 should appear brighter than LED 2. To try other levels, edit `levels[]` in the generated sketch's `zen_demo.c` and upload again; staging the sketch again replaces local edits to these generated copies.
+
+### Run the ALU instead
+
+Run the same staging command with `--demo alu` and use `bring-up/mcu/native/build/arduino-alu` as the output parent. Open the new sketch, upload, and check `ALU result: 44, carry: 1`. The MCU writes operands `200`, `100`, and the ADD opcode; the FPGA wraps the sum to eight bits and sets carry.
+:::
+
+:::{tab-item} Raspberry Pi Pico SDK
+:sync: pico-sdk
+
+### Build and load the PWM firmware
+
+Follow the [Pico SDK setup](tools_setup_guide.md). From the repository root (adjust `PICO_SDK_PATH`):
+
+```bash
+cmake -S bring-up/mcu/native -B bring-up/mcu/native/build/r4-pwm -G Ninja -DPICO_SDK_PATH=/absolute/path/to/pico-sdk -DZEN_BOARD=r4 -DZEN_DEMO=pwm
+cmake --build bring-up/mcu/native/build/r4-pwm
+```
+
+Copy `bring-up/mcu/native/build/r4-pwm/zen_fpga_demo.uf2` to the RP2350B's BOOTSEL drive. Open the USB serial port to see `CDONE = 1` and `PWM readback: 128 30`. The `main.c` entry point starts USB logging, and `zen_demo.c` configures the FPGA and uses the existing C link driver to write and read the two control bytes.
+
+### Build and load the ALU firmware
+
+Repeat the commands with build directory `bring-up/mcu/native/build/r4-alu` and `-DZEN_DEMO=alu`. Upload that directory's UF2 and check `ALU result: 44, carry: 1`. The read is a two-byte burst at `0x20`: result first, flags second. Bit 1 indicates carry.
+:::
+::::
+
+## What carries across toolchains
+
+Check configuration first (`CDONE`), then the common link ID, then the application result. PWM and ALU return the same common ID, but the registers at `0x10` and `0x11` change meaning when the bitstream changes. The C and MicroPython examples share `zink/mcu/bus.c`, so transport behavior and register addresses don't need to be reimplemented for each toolchain.
 
 **Next:** look up the [register and API contract](zen_link.md), then use the [RTL guide](verilog_style_guide.md) to plan a register map for your own design.

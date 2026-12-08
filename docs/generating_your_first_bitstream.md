@@ -36,17 +36,46 @@ Look for `ALL PASS`. The test checks the counter and toggles without waiting a s
 
 ## 4. Load and compare
 
+::::{tab-set}
+:::{tab-item} MicroPython
+:sync: micropython
+
 ```console
 python -m mpremote cp examples/led-blink/outflow/led-blink.hex.bin :led-blink-built.hex.bin
 ```
 
 In your local `zen-loader.py` from {ref}`run-bitstream`, set `FILE_NAME = 'led-blink-built.hex.bin'`, then run `python -m mpremote run zen-loader.py`. You should see `CDONE = 1` followed by LED 1 toggling roughly once per second. The LED/button patterns from the first tutorial are no longer running; this image only drives the blinker.
+:::
+
+:::{tab-item} Arduino IDE
+:sync: arduino
+
+```bash
+python bring-up/mcu/native/prepare-demo.py --board r4 --demo blink --bitstream examples/led-blink/outflow/led-blink.hex.bin --arduino bring-up/mcu/native/build/arduino-blink
+```
+
+Open `bring-up/mcu/native/build/arduino-blink/zen_fpga_demo/zen_fpga_demo.ino` and upload as in [Run your first design](getting_started.md). Verify `CDONE = 1` and LED 1 toggling roughly once per second. Rerun the preparation command and upload again after rebuilding the FPGA image; rebuilding it alone doesn't update the embedded bytes in the MCU firmware.
+:::
+
+:::{tab-item} Raspberry Pi Pico SDK
+:sync: pico-sdk
+
+Use an absolute path for the Efinity output in `ZEN_BITSTREAM` (the example below uses bash syntax from the repo root):
+
+```bash
+cmake -S bring-up/mcu/native -B bring-up/mcu/native/build/r4-built -G Ninja -DPICO_SDK_PATH=/absolute/path/to/pico-sdk -DZEN_BOARD=r4 -DZEN_DEMO=blink -DZEN_BITSTREAM="$PWD/examples/led-blink/outflow/led-blink.hex.bin"
+cmake --build bring-up/mcu/native/build/r4-built
+```
+
+Upload `bring-up/mcu/native/build/r4-built/zen_fpga_demo.uf2`. Verify `CDONE = 1` and LED 1 toggling roughly once per second. After Efinity regenerates the binary, run the CMake build command again and copy the new UF2 to the board.
+:::
+::::
 
 ## 5. Change the rate and prove the new image is running
 
 1. In `rtl/led-blink-zen4-top.v`, change the wrapper's `HALF_CLKS(50_000_000)` to `HALF_CLKS(12_500_000)`. This keeps the physical clock at 50 MHz and shortens the number of cycles between toggles by four.
 2. Rerun the simulation and Efinity flow. The simulation uses its own threshold, so the hardware comparison below verifies the changed wrapper setting.
-3. Copy the new output under a different board filename: `python -m mpremote cp examples/led-blink/outflow/led-blink.hex.bin :led-blink-fast.hex.bin`.
-4. Set `FILE_NAME = 'led-blink-fast.hex.bin'` in your local loader and run it. Expect an LED transition about every quarter second, for a full on/off cycle about every half second. If it still runs at the old rate, verify the output file timestamp and loader filename before editing the RTL again.
+3. Repeat the load steps for your toolchain. With MicroPython, use a new board filename such as `led-blink-fast.hex.bin` and update `FILE_NAME`. With Arduino or Pico SDK, regenerate the embedded image and upload the newly built MCU firmware.
+4. Expect an LED transition about every quarter second, for a full on/off cycle about every half second. If it still runs at the old rate, verify the FPGA output timestamp and which file the loader used before editing the RTL again.
 
 **Next:** [Control an FPGA design from MicroPython](micropython_and_zen_link.md). To design your own top module, see [Designing RTL for Zen](verilog_style_guide.md).
