@@ -187,6 +187,8 @@ Documentation lives in `docs/` and `zink/docs/`. Helpful contributions include:
 - Pinout and ZEP (Zen Expansion Port) documentation updates
 - Wiring diagrams and photos of verified hardware setups
 
+For changes to the Sphinx site, follow [the local build instructions](docs/README.md#build-locally) and check that it builds without warnings.
+
 ## Pull Request Guidelines
 
 ### Good PRs

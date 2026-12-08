@@ -1,4 +1,4 @@
-# Zen 
+# Zen
 
 ![BOARD Image](./assets/zen.jpg)
 
@@ -6,7 +6,7 @@
 
 **Zen** is Vicharak's next-generation FPGA + microcontroller development board family, pairing an **Efinix Trion** FPGA with a **Raspberry Pi RP2350B** microcontroller over a high-speed 10-wire parallel interconnect (**Zen Link**). Built as the successor to Vicharak's [Shrike](https://github.com/vicharak-in/shrike) family, Zen is designed for makers, students, and engineers building real-time hardware accelerators, protocol bridges, soft CPUs, and standalone FPGA applications.
 
-[Documentation](#documentation) • [Zen Link (`zink`)](#zen-link-zink) • [Quick Start](#quick-start) • [Examples](#examples) • [Contributing](https://www.google.com/search?q=./CONTRIBUTING.md) • [Community](#community)
+[Documentation](docs/README.md) • [Zen Link (`zink`)](#zen-link-zink) • [Quick Start](#quick-start) • [Examples](#examples) • [Contributing](CONTRIBUTING.md) • [Community](#community)
 
 ## Board Family
 
@@ -28,7 +28,7 @@ Both boards share the exact same PCB and pin-to-pin footprint—only the FPGA de
 
 ## Zen Link (`zink`)
 
-**Zen Link** (`zink/`) is a lightweight, 10-wire parallel register and user bus connecting the RP2350B and the Trion FPGA without clock-domain crossing overhead (~180 LUT4 / 124 FF on T4F81, ~2.3 MB/s measured burst throughput). From MicroPython on the RP2350B:
+**Zen Link** (`zink/`) is a lightweight, 10-wire parallel register and user bus connecting the RP2350B and the Trion FPGA. The FPGA samples the link pins in its fabric clock domain (~180 LUT4 / 124 FF on T4F81, ~2.3 MB/s measured burst throughput). From MicroPython on the RP2350B:
 
 ```python
 import fpga
@@ -39,7 +39,7 @@ fpga.write(0x10, 0x01)  # Write CTRL0 (e.g., turn on LED1)
 val = fpga.read(0x20)   # Read STAT0 (e.g., onboard buttons)
 ```
 
-See the [Zen Link README](https://www.google.com/search?q=./zink/README.md), [Protocol Specification](https://www.google.com/search?q=./zink/docs/PROTOCOL.md), and [Integration Guide](https://www.google.com/search?q=./zink/docs/USING_ZINK.md) to connect your own RTL design.
+See the [Zen Link guide](docs/zen_link.md), [Protocol Specification](zink/docs/PROTOCOL.md), and [Integration Guide](zink/docs/USING_ZINK.md) to connect your own RTL design.
 
 ## ZEP (Zen Expansion Port)
 
@@ -47,22 +47,7 @@ See the [Zen Link README](https://www.google.com/search?q=./zink/README.md), [Pr
 
 ## Quick Start
 
-1. **Install tools:** Install [Efinity IDE](https://www.efinixinc.com/support/) (to build RTL from source) and `mpremote` (`pip install mpremote`) for RP2350B MicroPython access.
-2. **Copy a pre-built bitstream** (and `zink/mcu/fpga.mpy` if the example uses Zen Link) to the board:
-   ```bash
-   python -m mpremote cp examples/zink-pwm/bitstream/zink-pwm.hex.bin :
-   python -m mpremote cp zink/mcu/fpga.mpy :
-   ```
-3. **Load the FPGA** using the repository's passive-SPI loader (`bring-up/mcu/rp_fpga_flash.py`): set `FILE_NAME` to your `.hex.bin` filename, copy it as `main.py`, and run:
-   ```bash
-   python -m mpremote cp bring-up/mcu/rp_fpga_flash.py :main.py
-   python -m mpremote exec "import main"
-   ```
-   Confirm `CDONE = 1` in the output.
-4. **Run the example firmware** (for MCU-assisted examples):
-   ```bash
-   python -m mpremote run examples/zink-pwm/firmware/RP2350/zink-pwm.py
-   ```
+Follow [Run your first design](docs/getting_started.md) to connect your R4 or R8 and load a device-matched LED/button design. Then [build and modify an FPGA design](docs/generating_your_first_bitstream.md) or [control the FPGA from MicroPython](docs/micropython_and_zen_link.md) on R4. If a step fails, check [Troubleshooting](docs/troubleshooting.md).
 
 ## Repository Structure
 
@@ -70,8 +55,8 @@ See the [Zen Link README](https://www.google.com/search?q=./zink/README.md), [Pr
 zen/
 ├── assets/          # Board photos and pinout diagrams
 ├── bring-up/        # Hardware bring-up FPGA designs, errata, and RP2350B flash loader
-├── docs/            # Pinouts and hardware documentation
-├── examples/        # 37 ready-to-run FPGA, Zen Link, protocol, CPU, ML, and handheld examples
+├── docs/            # Sphinx guides, hardware overview, and pinouts
+├── examples/        # FPGA, Zen Link, protocol, CPU, ML, and handheld examples
 ├── zink/            # Zen Link IP (Verilog RTL, RP2350B C/MicroPython driver, cocotb tests)
 ├── CONTRIBUTING.md  # Contribution guide, layout standard, and kebab-case naming rules
 ├── LICENSE.md       # Software license (Apache-2.0)
@@ -80,18 +65,18 @@ zen/
 
 ## Examples
 
-Every standard example under `examples/` includes Verilog RTL, Efinity project/pinout files, SDC timing constraints, simulation testbenches, and a pre-built `.hex.bin` bitstream:
+Browse the [example catalog](docs/examples.md) for projects grouped by what you want to build. Check the example's board target before loading a bitstream.
 
 ## Documentation
 
-- [Zen Pinouts](https://www.google.com/search?q=./docs/pinouts.md)
-- [Zen Link Protocol Specification](https://www.google.com/search?q=./zink/docs/PROTOCOL.md)
-- [Integrating Your Design with Zen Link](https://www.google.com/search?q=./zink/docs/USING_ZINK.md)
-- [Contributing Guide](https://www.google.com/search?q=./CONTRIBUTING.md)
+- [Hardware Overview](docs/hardware_overview.md) and [Zen Pinouts](docs/pinouts.md)
+- [Tools Setup](docs/tools_setup_guide.md)
+- [Zen Link Protocol Specification](zink/docs/PROTOCOL.md) and [Integration Guide](zink/docs/USING_ZINK.md)
+- [Build the Sphinx documentation locally](docs/README.md#build-locally)
 
 ## Contributing
 
-Contributions are welcome—whether you're adding an example, fixing an RTL or firmware bug, or improving docs. Please read [CONTRIBUTING.md](https://www.google.com/search?q=./CONTRIBUTING.md) for the standard example layout, `kebab-case` naming conventions, and hardware checklist before opening a pull request.
+Contributions are welcome—whether you're adding an example, fixing an RTL or firmware bug, or improving docs. Please read [CONTRIBUTING.md](CONTRIBUTING.md) for the standard example layout, `kebab-case` naming conventions, and hardware checklist before opening a pull request.
 
 ## Community
 
@@ -103,8 +88,8 @@ Contributions are welcome—whether you're adding an example, fixing an RTL or f
 
 ### Software
 
-This project's software (MicroPython, C drivers, host tools, and scripts) is licensed under the **Apache-2.0** license. See [LICENSE.md](https://www.google.com/search?q=./LICENSE.md) for details.
+This project's software (MicroPython, C drivers, host tools, and scripts) is licensed under the **Apache-2.0** license. See [LICENSE.md](LICENSE.md) for details.
 
 ### Hardware
 
-This project's hardware designs (HDL/RTL, schematics, PCB files, and constraints) are licensed under the **CERN Open Hardware License v1.2**. See [LICENSE\_HW.md](https://www.google.com/search?q=./LICENSE_HW.md) for details.
+This project's hardware designs (HDL/RTL, schematics, PCB files, and constraints) are licensed under the **CERN Open Hardware License v1.2**. See [LICENSE_HW.md](LICENSE_HW.md) for details. Check individual example READMEs for licensing notices on ported code.
