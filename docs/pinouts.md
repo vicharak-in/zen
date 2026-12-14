@@ -8,7 +8,7 @@ Face the component side with USB-C at the top. Read each row straight across: **
 :alt: Top-view Zen edge-pin diagram, USB-C up, showing power, ground, MCU GPIO and FPGA bank labels down both sides
 :width: 720px
 
-Board-edge labels transcribed from the photographed **V1.0 R0.2** board. For another revision, check its silkscreen and schematic. The internal expansion connectors are not mapped here.
+The colored labels point to the edge pads on the **V1.0 R0.2** board drawing from the Zen pinout PDF. For another revision, check its silkscreen and schematic.
 ```
 
 {download}`Download the Zen board pinout (PDF) <../assets/docs/zen-pinout-reference.pdf>` · {download}`Open the full-size diagram (SVG) <../assets/docs/zen-board-edge-pinout.svg>`
@@ -28,6 +28,8 @@ Both connectors have `3V3` at pin 1, `GND` at pin 15 and `VIN` at pin 16. MCU al
 ```
 
 {download}`Download the ZEP expansion pinout (PDF) <../assets/docs/zep-pinout-reference.pdf>` · {download}`Open the full-size diagram (SVG) <../assets/docs/zep-expansion-pinout.svg>`
+
+Designing a carrier board? See the {ref}`dimensioned mechanical drawing <zep-mechanical>` for connector pitch and placement.
 
 ## Internal Zen Link wiring
 

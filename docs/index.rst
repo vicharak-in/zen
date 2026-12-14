@@ -32,6 +32,7 @@ skip straight to :doc:`troubleshooting`.
    getting_started
    generating_your_first_bitstream
    micropython_and_zen_link
+   custom_zen_link
 
 .. toctree::
    :maxdepth: 1
@@ -45,12 +46,18 @@ skip straight to :doc:`troubleshooting`.
 
 .. toctree::
    :maxdepth: 1
-   :caption: Look up or diagnose
+   :caption: Hardware & Interfaces
+
+   hardware_overview
+   pinouts
+   zep
+   zen_link
+
+.. toctree::
+   :maxdepth: 1
+   :caption: Support & Resources
 
    troubleshooting
    board_recovery
    board_validation
-   hardware_overview
-   pinouts
-   zen_link
    reading_list

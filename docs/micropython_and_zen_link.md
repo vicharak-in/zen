@@ -110,4 +110,4 @@ Repeat the commands with build directory `bring-up/mcu/native/build/r4-alu` and 
 
 Check configuration first (`CDONE`), then the common link ID, then the application result. PWM and ALU return the same common ID, but the registers at `0x10` and `0x11` change meaning when the bitstream changes. The C and MicroPython examples share `zink/mcu/bus.c`, so transport behavior and register addresses don't need to be reimplemented for each toolchain.
 
-**Next:** look up the [register and API contract](zen_link.md), then use the [RTL guide](verilog_style_guide.md) to plan a register map for your own design.
+**Next:** [Build your own Zen Link peripheral](custom_zen_link.md) to implement and test a register map from scratch. Keep the [register and API reference](zen_link.md) handy as you work.

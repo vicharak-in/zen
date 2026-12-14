@@ -23,4 +23,4 @@ The standard R4 wrappers use two active-low LEDs and two active-low buttons. Dri
 2. **Normal operation:** a configured FPGA design can use GPIO 0–3 as the upper four Zen Link data bits. Load the FPGA before calling `fpga.init()`.
 3. **Reconfiguration:** stop your script's Zen Link traffic and call `fpga.deinit()` before running the loader from the same session. After configuration, attach the link again if the new image supports it.
 
-ZEP is the **Zen Expansion Port** for carrier boards and add-on Hats. See the {ref}`ZEP connector diagram <zep-pinout>` for pin numbers and the mapping from expansion signal names to RP2350B GPIOs. Zen Link is the separate, internal MCU-to-FPGA connection.
+The [Zen Expansion Port (ZEP)](zep.md) brings MCU and FPGA signals out to carrier boards and add-on Hats. Its guide includes the {ref}`mechanical drawing <zep-mechanical>` for board dimensions and connector spacing. For signal assignments, see the {ref}`ZEP pinout diagram <zep-pinout>`.

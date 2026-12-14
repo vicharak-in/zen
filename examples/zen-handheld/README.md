@@ -4,6 +4,8 @@ Run FPGA games on a Zen R4 and draw them on an SPI TFT attached to the RP2350B. 
 
 ## Hardware and wiring
 
+![Zen board connected to an SPI TFT showing the handheld launcher menu](../../assets/docs/zen-handheld-tft.webp)
+
 Use **Zen R4 (Trion T4F81)** with Arm MicroPython, a compatible `fpga.mpy`, a USB data cable, and a 240 × 320 SPI ILI9341 TFT module suitable for 3.3 V power and signals. Confirm the header locations for your board before wiring. The checked-in `mcu/spi_display.py` uses these **RP2350B GPIO numbers**, not FPGA pad names:
 
 | TFT pin | Connection |

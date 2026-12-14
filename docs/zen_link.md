@@ -1,6 +1,12 @@
-# Zen Link protocol and API reference
+# Zen Link architecture and protocol
 
 Use this page when designing a register map, choosing a pulse delay, or debugging a transaction. For a hands-on example first, see [Control the FPGA over Zen Link](micropython_and_zen_link.md) and choose your MCU toolchain.
+
+## From a register write to FPGA logic
+
+The MCU driver sends an address and data over the ten physical wires. Inside the FPGA, `zl_slave` samples those wires using the fabric clock and decodes the transaction. The `zen_link` wrapper routes addresses below `0x0100` to `zl_regs`, which exposes the control and status bytes as `ctrl_flat` and `stat_flat`. Higher addresses go to the `usr_*` signals for your application logic. On a read, the selected byte returns over the same eight data lines.
+
+For the physical connections, see [Zen pinouts](pinouts.md). For an example of the application bus, see [Build your own Zen Link peripheral](custom_zen_link.md).
 
 ## What goes on the wires
 

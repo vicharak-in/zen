@@ -46,6 +46,12 @@ Print `print("Zen connected")` at `>>>` to verify the interpreter. Press `Ctrl+X
 
 2. In **Boards Manager**, install **Raspberry Pi Pico/RP2040/RP2350** by Earle F. Philhower. See the [Arduino-Pico installation guide](https://arduino-pico.readthedocs.io/en/latest/install.html).
 3. Select **Generic RP2350**. Under **Tools**, select **Chip Variant → RP2350B**, **CPU Architecture → ARM**, and leave USB enabled (the default **Pico SDK** USB stack works). Use a no-filesystem flash layout that fits your board. **2 MB (no FS)** is sufficient for the demo if the RP2350B has at least 2 MiB of flash.
+
+   ```{image} ../assets/docs/arduino-rp2350b-settings.png
+   :alt: Arduino IDE Tools menu with Generic RP2350, ARM, and RP2350B highlighted
+   :width: 380px
+   ```
+
 4. Install Python 3 too. It stages the sketch and embeds the FPGA binary; no LittleFS uploader or Shrike library is required.
 
 For the first upload, enter ROM BOOTSEL on the **RP2350B**. Hold its BOOTSEL control while connecting USB, following your board revision's markings. The USB drive in this mode accepts **RP2350 UF2 firmware**; it is not where you copy a bare FPGA `.bin` file.

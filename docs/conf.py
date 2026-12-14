@@ -1,6 +1,7 @@
 project = "Zen"
 author = "Vicharak"
 html_title = "Zen Documentation"
+html_permalinks = False
 
 extensions = [
     "myst_parser",

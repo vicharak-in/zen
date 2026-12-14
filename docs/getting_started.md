@@ -61,6 +61,10 @@ python -m mpremote run zen-loader.py
 ```
 
 The script pulses the FPGA's configuration reset, streams the selected file over passive SPI, and prints the byte count and the state of `CDONE`. Look for **`CDONE = 1`**. It is a configuration status signal, so verify the actual design in the next step. `mpremote run` does not install the script as the board's `main.py`.
+
+![Example terminal log reporting that the LED/button image loaded with CDONE high](../assets/docs/zen-fpga-load-success.png)
+
+The capture uses a different loader. With `zen-loader.py`, look for the same configuration result rather than an exact match to the command or byte count shown.
 :::
 
 :::{tab-item} Arduino IDE
@@ -102,6 +106,13 @@ cmake --build bring-up/mcu/native/build/r4-blink
 ## Verify the design on the board
 
 The two FPGA-controlled LEDs should blink together. Press one onboard button to advance the pattern and the other to toggle the speed. The button response confirms that the FPGA is running this design. The RP2350B is not drawing the pattern or polling the buttons.
+
+```{figure} ../assets/docs/zen-led-button-demo.webp
+:alt: Application buttons R-15 and R-16 above the FPGA LEDs labeled L-13 and L-14
+:width: 420px
+
+Watch **L-13** and **L-14** for the changing pattern. **PWR** and **DONE** are separate indicators.
+```
 
 If you see the expected pattern, you have verified three different things: USB and MicroPython worked, the bitstream reached the board filesystem, and the FPGA ran the expected logic. If any checkpoint failed, go directly to the matching step in [Troubleshooting](troubleshooting.md).
 

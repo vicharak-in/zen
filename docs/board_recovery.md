@@ -4,7 +4,12 @@ Use this procedure before switching among MicroPython, Arduino, and Raspberry Pi
 
 ## Find BOOT and RP RESET
 
-![Assembled Zen V1.0 R0.1 boards. With USB-C at the top, RP RESET is to its left and BOOT to its right.](../assets/zen.jpg)
+```{figure} ../assets/docs/zen-boot-reset.webp
+:alt: Zen USB-C connector with RP RESET on its left and BOOT on its right
+:width: 420px
+
+Hold **BOOT** to enter the RP2350B bootloader at power-up.
+```
 
 On the revision shown, the upper-right button marked **BOOT** puts the RP2350B into BOOTSEL when held during reset or power-up. **RP RESET** is on the other side of USB-C. The two lower buttons are FPGA application inputs. On other revisions, follow the silkscreen rather than the positions in the photo.
 
@@ -15,6 +20,8 @@ On the revision shown, the upper-right button marked **BOOT** puts the RP2350B i
 | Running Arduino or Pico SDK firmware | A serial device if USB logging is enabled | Open a serial monitor to view logs; use BOOTSEL again to change firmware if automatic upload isn't available. |
 
 Enter BOOTSEL by unplugging USB, holding **BOOT**, reconnecting the data cable, and releasing **BOOT** when the volume appears. If the board is externally powered, keep **BOOT** held while pressing and releasing **RP RESET**, then release **BOOT**. If no volume appears, try a known USB data cable and a direct USB port.
+
+![Windows File Explorer showing the RP2350 BOOTSEL drive and its INFO_UF2 file](../assets/docs/zen-bootsel-usb-drive.png)
 
 ## Back up MicroPython first
 

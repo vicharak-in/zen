@@ -30,7 +30,18 @@ Look for `ALL PASS`. The test checks the counter and toggles without waiting a s
 ## 3. Compile a baseline image
 
 1. Open `examples/led-blink/led-blink.xml` in Efinity. Confirm **Trion T4F81** and top module `led_blink_zen4_top`.
+
+   ```{image} ../assets/docs/efinity-device-and-top.png
+   :alt: Efinity project dashboard with the LED Blink top module and T4F81 device properties
+   :width: 350px
+   ```
+
 2. In **Interface Designer**, run **Check Design** and **Generate Efinity Constraints**. The project connects the 50 MHz oscillator through the PLL to the top-level `clk` and routes `led1` to the onboard LED.
+
+   ![Interface Designer showing the LED Blink clock and pad configuration](../assets/docs/efinity-interface-designer.png)
+
+   ![Close-up: Check Design and Generate Efinity Constraints are adjacent toolbar buttons](../assets/docs/efinity-interface-designer-closeup.png)
+
 3. Run **Synthesis → Place & Route → Bitstream**. Synthesis translates RTL into primitives; place and route assigns and connects physical FPGA resources. Check the timing report before loading the result. If the flow stops with a missing LPF file, regenerate the Interface Designer constraints and try again.
 4. Check the timestamp of `examples/led-blink/outflow/led-blink.hex.bin`. Use this newly generated binary, rather than the copy under `bitstream/`, to test what you just built.
 
