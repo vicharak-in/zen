@@ -35,18 +35,18 @@ Designing a carrier board? See the {ref}`dimensioned mechanical drawing <zep-mec
 
 This table shows the wiring for **PCB revision R0.2**. Use the GPIO number in MCU firmware and the FPGA pad name in Efinity Interface Designer.
 
-| Link signal | RP2350B GPIO | FPGA pad | Config SPI role | Link direction |
-| --- | ---: | --- | --- | --- |
-| D0 | 24 | `GPIOL_00` | — | Bidirectional |
-| D1 | 25 | `GPIOL_03` | — | Bidirectional |
-| D2 | 26 | `GPIOL_05` | — | Bidirectional |
-| D3 | 27 | `GPIOL_07` | — | Bidirectional |
-| D4 | 0 | `GPIOL_06` | SO (CDO) | Bidirectional |
-| D5 | 1 | `GPIOL_01` | SPI_CS (SS) | Bidirectional |
-| D6 | 2 | `GPIOL_02` | SCLK (CCK) | Bidirectional |
-| D7 | 3 | `GPIOL_04` | SI (CDI) | Bidirectional |
-| CLK | 28 | `GPIOL_09` | — | MCU → FPGA |
-| CS_N | 29 | `GPIOL_10` | — | MCU → FPGA |
+| Board signal | RP2350B GPIO | FPGA pad | Config SPI role | Pin direction | Remarks |
+| --- | ---: | --- | --- | --- | --- |
+| D0 | 24 | `GPIOL_00` | — | Bidirectional | |
+| D1 | 25 | `GPIOL_03` | — | Bidirectional | |
+| D2 | 26 | `GPIOL_05` | — | Bidirectional | |
+| D3 | 27 | `GPIOL_07` | — | Bidirectional | |
+| D4 | 0 | `GPIOL_06` | SO (CDO) | Bidirectional | |
+| D5 | 1 | `GPIOL_01` | SPI_CS (SS) | Bidirectional | |
+| D6 | 2 | `GPIOL_02` | SCLK (CCK) | Bidirectional | |
+| D7 | 3 | `GPIOL_04` | SI (CDI) | Bidirectional | |
+| D9 | 28 | `GPIOL_09` | — | Bidirectional | Zen Link firmware drives `CLK` from the MCU. |
+| D10 | 29 | `GPIOL_10` | — | Bidirectional | Zen Link firmware drives `CS_N` (active-low chip select) from the MCU. |
 
 For T4F81, use `GPIOL_09` for clock ball J2 even if an older drawing shows `GPIOL_08`. GPIO 0–3 double as FPGA configuration SPI pins. Configure the FPGA before using them for Zen Link. The configuration sideband signals are `CDONE` (GPIO 4) and `CRESET` (GPIO 5); neither is counted among the ten link wires.
 
