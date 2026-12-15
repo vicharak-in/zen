@@ -7,6 +7,8 @@ New here? [USING_ZINK.md](./USING_ZINK.md) shows how to connect your own design,
 
 ## Pins (Zen Link header, hardware V1.0 R0.1)
 
+The table below is for **R0.1**. For **R0.2**, use the [revision-specific Zen Link pin table](../../docs/pinouts.md#internal-zen-link-wiring): D4–D7 on RP2350 GPIO 0–3 map to `GPIOL_06`, `GPIOL_01`, `GPIOL_02`, and `GPIOL_04`, respectively. Check those assignments in the Efinity project before building for R0.2.
+
 | Signal | Efinity GPIO | T4F81 package pin | RP2350 GPIO | Direction | Note |
 |---|---|---|---|---|---|
 | D0 | GPIOL_00 | G5 | 24 | bidir | |

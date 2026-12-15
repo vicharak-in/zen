@@ -33,22 +33,29 @@ Designing a carrier board? See the {ref}`dimensioned mechanical drawing <zep-mec
 
 ## Internal Zen Link wiring
 
-These are the connections **between the MCU and the FPGA**. In MicroPython or MCU code, use the RP2350B GPIO number. In Efinity Interface Designer, use the pad name for your FPGA package.
+This table shows the wiring for **PCB revision R0.2**. Use the GPIO number in MCU firmware and the FPGA pad name in Efinity Interface Designer.
 
-| Link signal | RP2350B GPIO | T4F81 ball | Efinity pad | Link direction | Also used during configuration |
-| --- | ---: | --- | --- | --- | --- |
-| D0 | 24 | G5 | `GPIOL_00` | Bidirectional | — |
-| D1 | 25 | G4 | `GPIOL_03` | Bidirectional | — |
-| D2 | 26 | J3 | `GPIOL_05` | Bidirectional | — |
-| D3 | 27 | G3 | `GPIOL_07` | Bidirectional | — |
-| D4 | 0 | F4 | `GPIOL_04` | Bidirectional | SPI SI |
-| D5 | 1 | H4 | `GPIOL_02` | Bidirectional | SPI SCLK |
-| D6 | 2 | J4 | `GPIOL_01` | Bidirectional | SPI CS |
-| D7 | 3 | H3 | `GPIOL_06` | Bidirectional | SPI SO |
-| CLK | 28 | J2 | `GPIOL_09` | MCU → FPGA | — |
-| CS_N | 29 | H2 | `GPIOL_10` | MCU → FPGA | — |
+| Link signal | RP2350B GPIO | FPGA pad | Config SPI role | Link direction |
+| --- | ---: | --- | --- | --- |
+| D0 | 24 | `GPIOL_00` | — | Bidirectional |
+| D1 | 25 | `GPIOL_03` | — | Bidirectional |
+| D2 | 26 | `GPIOL_05` | — | Bidirectional |
+| D3 | 27 | `GPIOL_07` | — | Bidirectional |
+| D4 | 0 | `GPIOL_06` | SO (CDO) | Bidirectional |
+| D5 | 1 | `GPIOL_01` | SPI_CS (SS) | Bidirectional |
+| D6 | 2 | `GPIOL_02` | SCLK (CCK) | Bidirectional |
+| D7 | 3 | `GPIOL_04` | SI (CDI) | Bidirectional |
+| CLK | 28 | `GPIOL_09` | — | MCU → FPGA |
+| CS_N | 29 | `GPIOL_10` | — | MCU → FPGA |
 
 For T4F81, use `GPIOL_09` for clock ball J2 even if an older drawing shows `GPIOL_08`. GPIO 0–3 double as FPGA configuration SPI pins. Configure the FPGA before using them for Zen Link. The configuration sideband signals are `CDONE` (GPIO 4) and `CRESET` (GPIO 5); neither is counted among the ten link wires.
+
+When using an R0.1 project on R0.2, update both stages:
+
+1. **Loading the FPGA:** the config SPI roles are named from the FPGA side. In the MCU loader, use **MISO = GPIO 0**, **SS = GPIO 1**, **SCK = GPIO 2**, and **MOSI = GPIO 3**. The checked-in `bring-up/mcu/rp_fpga_flash.py` uses the R0.1 assignments.
+2. **Using Zen Link after configuration:** assign `link_d[4]` through `link_d[7]` to the R0.2 pads in Interface Designer and rebuild the bitstream. Keep the MCU data-bit order as shown in the GPIO column.
+
+### Dedicated pins (R0.1 reference)
 
 | Dedicated signal | RP2350B GPIO | Function |
 | --- | ---: | --- |
