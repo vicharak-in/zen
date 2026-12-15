@@ -1,12 +1,14 @@
 # Zen
 
+**[Read the Zen Developer Guide](https://vicharak-in.github.io/zen/)** · [Run your first design](https://vicharak-in.github.io/zen/getting_started.html)
+
 ![BOARD Image](./assets/zen.jpg)
 
 > **Work in Progress:** This repository is under active development. Hardware documentation, examples, bitstreams, and APIs are still evolving and may change before the first stable release.
 
 **Zen** is Vicharak's next-generation FPGA + microcontroller development board family, pairing an **Efinix Trion** FPGA with a **Raspberry Pi RP2350B** microcontroller over a high-speed 10-wire parallel interconnect (**Zen Link**). Built as the successor to Vicharak's [Shrike](https://github.com/vicharak-in/shrike) family, Zen is designed for makers, students, and engineers building real-time hardware accelerators, protocol bridges, soft CPUs, and standalone FPGA applications.
 
-[Documentation](docs/README.md) • [Zen Link (`zink`)](#zen-link-zink) • [Quick Start](#quick-start) • [Examples](#examples) • [Contributing](CONTRIBUTING.md) • [Community](#community)
+[Documentation](https://vicharak-in.github.io/zen/) • [Zen Link (`zink`)](#zen-link-zink) • [Quick Start](#quick-start) • [Examples](#examples) • [Contributing](CONTRIBUTING.md) • [Community](#community)
 
 ## Board Family
 
@@ -39,7 +41,7 @@ fpga.write(0x10, 0x01)  # Write CTRL0 (e.g., turn on LED1)
 val = fpga.read(0x20)   # Read STAT0 (e.g., onboard buttons)
 ```
 
-See the [Zen Link guide](docs/zen_link.md), [Protocol Specification](zink/docs/PROTOCOL.md), and [Integration Guide](zink/docs/USING_ZINK.md) to connect your own RTL design.
+See the [Zen Link guide](https://vicharak-in.github.io/zen/zen_link.html), [Protocol Specification](zink/docs/PROTOCOL.md), and [Integration Guide](zink/docs/USING_ZINK.md) to connect your own RTL design.
 
 ## ZEP (Zen Expansion Port)
 
@@ -47,7 +49,7 @@ See the [Zen Link guide](docs/zen_link.md), [Protocol Specification](zink/docs/P
 
 ## Quick Start
 
-Follow [Run your first design](docs/getting_started.md) to load an LED/button design on R4 or R8 using MicroPython, Arduino, or the Raspberry Pi Pico SDK. Then [build and modify an FPGA design](docs/generating_your_first_bitstream.md) or [control the FPGA over Zen Link](docs/micropython_and_zen_link.md) on R4. If a step fails, check [Troubleshooting](docs/troubleshooting.md).
+Follow [Run your first design](https://vicharak-in.github.io/zen/getting_started.html) to load an LED/button design on R4 or R8 using MicroPython, Arduino, or the Raspberry Pi Pico SDK. Then [build and modify an FPGA design](https://vicharak-in.github.io/zen/generating_your_first_bitstream.html) or [control the FPGA over Zen Link](https://vicharak-in.github.io/zen/micropython_and_zen_link.html) on R4. If a step fails, check [Troubleshooting](https://vicharak-in.github.io/zen/troubleshooting.html).
 
 ## Repository Structure
 
@@ -65,12 +67,12 @@ zen/
 
 ## Examples
 
-Browse [examples by difficulty](docs/examples.md), from LED blink and PWM to protocol bridges, processors, and handheld projects. Check the example's board target before loading a bitstream.
+Browse [examples by difficulty](https://vicharak-in.github.io/zen/examples.html), from LED blink and PWM to protocol bridges, processors, and handheld projects. Check the example's board target before loading a bitstream.
 
 ## Documentation
 
-- [Hardware Overview](docs/hardware_overview.md) and [Zen Pinouts](docs/pinouts.md)
-- [Tools Setup](docs/tools_setup_guide.md)
+- [Hardware Overview](https://vicharak-in.github.io/zen/hardware_overview.html) and [Zen Pinouts](https://vicharak-in.github.io/zen/pinouts.html)
+- [Tools Setup](https://vicharak-in.github.io/zen/tools_setup_guide.html)
 - [Zen Link Protocol Specification](zink/docs/PROTOCOL.md) and [Integration Guide](zink/docs/USING_ZINK.md)
 - [Build the Sphinx documentation locally](docs/README.md#build-locally)
 
