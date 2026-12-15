@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+
+<html :class="{ 'dark' : darkMode === true }" data-content_root="./" lang="en" x-data="{ darkMode: $persist(window.matchMedia('(prefers-color-scheme: dark)').matches), activeSection: ''}">
+<head>
+<script>
+    (function () {
+      // Set initial color scheme
+      if ((localStorage.getItem("_x_darkMode") === "true") || (window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+        document.documentElement.classList.add("dark");
+      }
+
+      // Watch for media preference changes
+      window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (event) => {
+        localStorage.setItem("_x_darkMode", event.matches);
+        document.documentElement.classList.toggle("dark", event.matches);
+      });
+    })();
+  </script>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta charset="utf-8"/>
+<meta content="#ffffff" media="(prefers-color-scheme: light)" name="theme-color"/>
+<meta content="#030711" media="(prefers-color-scheme: dark)" name="theme-color"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Set up your tools | Zen Documentation</title>
+<meta content="Set up your tools | Zen Documentation" property="og:title"/>
+<meta content="Set up your tools | Zen Documentation" name="twitter:title"/>
+<link href="_static/pygments.css?v=e72c8e07" rel="stylesheet" type="text/css"/>
+<link href="_static/theme.css?v=009055c6" rel="stylesheet" type="text/css"/>
+<link href="_static/sphinx-design.min.css?v=95c83b7e" rel="stylesheet" type="text/css"/>
+<link href="_static/awesome-sphinx-design.css?v=b41b1d54" rel="stylesheet" type="text/css"/>
+<link href="search.html" rel="search" title="Search"/>
+<link href="genindex.html" rel="index" title="Index"/>
+<link href="hardware_overview.html" rel="next" title="Board architecture and compatibility"/>
+<link href="verilog_style_guide.html" rel="prev" title="Designing RTL for Zen"/>
+</head>
+<body :class="{ 'overflow-hidden': showSidebar }" class="min-h-screen font-sans antialiased bg-background text-foreground" x-data="{ showSidebar: false, showScrollTop: false }">
+<div @click.self="showSidebar = false" class="fixed inset-0 z-50 overflow-hidden bg-background/80 backdrop-blur-sm md:hidden" x-cloak="" x-show="showSidebar"></div><div class="relative flex flex-col min-h-screen" id="page"><a class="absolute top-0 left-0 z-[100] block bg-background p-4 text-xl transition -translate-x-full opacity-0 focus:translate-x-0 focus:opacity-100" href="#content">
+      Skip to content
+    </a><header class="sticky top-0 z-40 w-full border-b shadow-xs border-border bg-background/90 backdrop-blur"><div class="container flex items-center h-14">
+<div class="hidden mr-4 md:flex">
+<a class="flex items-center mr-6" href="index.html"><span class="hidden font-bold sm:inline-block text-clip whitespace-nowrap">Zen Documentation</span>
+</a></div><button @click="showSidebar = true" class="inline-flex items-center justify-center h-10 px-0 py-2 mr-2 text-base font-medium transition-colors rounded-md hover:text-accent-foreground hover:bg-transparent md:hidden" type="button">
+<svg aria-hidden="true" fill="currentColor" height="24" viewbox="0 96 960 960" width="24" xmlns="http://www.w3.org/2000/svg">
+<path d="M152.587 825.087q-19.152 0-32.326-13.174t-13.174-32.326q0-19.152 13.174-32.326t32.326-13.174h440q19.152 0 32.326 13.174t13.174 32.326q0 19.152-13.174 32.326t-32.326 13.174h-440Zm0-203.587q-19.152 0-32.326-13.174T107.087 576q0-19.152 13.174-32.326t32.326-13.174h320q19.152 0 32.326 13.174T518.087 576q0 19.152-13.174 32.326T472.587 621.5h-320Zm0-203.587q-19.152 0-32.326-13.174t-13.174-32.326q0-19.152 13.174-32.326t32.326-13.174h440q19.152 0 32.326 13.174t13.174 32.326q0 19.152-13.174 32.326t-32.326 13.174h-440ZM708.913 576l112.174 112.174q12.674 12.674 12.674 31.826t-12.674 31.826Q808.413 764.5 789.261 764.5t-31.826-12.674l-144-144Q600 594.391 600 576t13.435-31.826l144-144q12.674-12.674 31.826-12.674t31.826 12.674q12.674 12.674 12.674 31.826t-12.674 31.826L708.913 576Z"></path>
+</svg>
+<span class="sr-only">Toggle navigation menu</span>
+</button>
+<div class="flex items-center justify-between flex-1 gap-2 sm:gap-4 md:justify-end">
+<div class="flex-1 w-full md:w-auto md:flex-none"><form @keydown.k.window.meta="$refs.search.focus()" action="search.html" class="relative flex items-center group" id="searchbox" method="get">
+<input aria-label="Search the docs" class="inline-flex items-center font-medium transition-colors bg-transparent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background border border-input hover:bg-accent focus:bg-accent hover:text-accent-foreground focus:text-accent-foreground hover:placeholder-accent-foreground py-2 px-4 relative h-9 w-full justify-start rounded-[0.5rem] text-sm text-muted-foreground sm:pr-12 md:w-40 lg:w-64" id="search-input" name="q" placeholder="Search ..." type="search" x-ref="search"/>
+<kbd class="pointer-events-none absolute right-1.5 top-2 hidden h-5 select-none text-muted-foreground items-center gap-1 rounded border border-border bg-muted px-1.5 font-mono text-[10px] font-medium opacity-100 sm:flex group-hover:bg-accent group-hover:text-accent-foreground">
+<span class="text-xs">⌘</span>
+    K
+  </kbd>
+</form>
+</div>
+<nav class="flex items-center gap-1">
+<button @click="darkMode = !darkMode" class="relative inline-flex items-center justify-center px-0 text-sm font-medium transition-colors rounded-md hover:bg-accent hover:text-accent-foreground h-9 w-9" title="Toggle color scheme" type="button">
+<svg class="absolute transition-all scale-100 rotate-0 dark:-rotate-90 dark:scale-0" fill="currentColor" height="16" viewbox="0 96 960 960" width="16" xmlns="http://www.w3.org/2000/svg">
+<path d="M480 685q45.456 0 77.228-31.772Q589 621.456 589 576q0-45.456-31.772-77.228Q525.456 467 480 467q-45.456 0-77.228 31.772Q371 530.544 371 576q0 45.456 31.772 77.228Q434.544 685 480 685Zm0 91q-83 0-141.5-58.5T280 576q0-83 58.5-141.5T480 376q83 0 141.5 58.5T680 576q0 83-58.5 141.5T480 776ZM80 621.5q-19.152 0-32.326-13.174T34.5 576q0-19.152 13.174-32.326T80 530.5h80q19.152 0 32.326 13.174T205.5 576q0 19.152-13.174 32.326T160 621.5H80Zm720 0q-19.152 0-32.326-13.174T754.5 576q0-19.152 13.174-32.326T800 530.5h80q19.152 0 32.326 13.174T925.5 576q0 19.152-13.174 32.326T880 621.5h-80Zm-320-320q-19.152 0-32.326-13.174T434.5 256v-80q0-19.152 13.174-32.326T480 130.5q19.152 0 32.326 13.174T525.5 176v80q0 19.152-13.174 32.326T480 301.5Zm0 720q-19.152 0-32.326-13.17Q434.5 995.152 434.5 976v-80q0-19.152 13.174-32.326T480 850.5q19.152 0 32.326 13.174T525.5 896v80q0 19.152-13.174 32.33-13.174 13.17-32.326 13.17ZM222.174 382.065l-43-42Q165.5 327.391 166 308.239t13.174-33.065q13.435-13.674 32.587-13.674t32.065 13.674l42.239 43q12.674 13.435 12.555 31.706-.12 18.272-12.555 31.946-12.674 13.674-31.445 13.413-18.772-.261-32.446-13.174Zm494 494.761-42.239-43q-12.674-13.435-12.674-32.087t12.674-31.565Q686.609 756.5 705.38 757q18.772.5 32.446 13.174l43 41.761Q794.5 824.609 794 843.761t-13.174 33.065Q767.391 890.5 748.239 890.5t-32.065-13.674Zm-42-494.761Q660.5 369.391 661 350.62q.5-18.772 13.174-32.446l41.761-43Q728.609 261.5 747.761 262t33.065 13.174q13.674 13.435 13.674 32.587t-13.674 32.065l-43 42.239q-13.435 12.674-31.706 12.555-18.272-.12-31.946-12.555Zm-495 494.761Q165.5 863.391 165.5 844.239t13.674-32.065l43-42.239q13.435-12.674 32.087-12.674t31.565 12.674Q299.5 782.609 299 801.38q-.5 18.772-13.174 32.446l-41.761 43Q231.391 890.5 212.239 890t-33.065-13.174ZM480 576Z"></path>
+</svg>
+<svg class="absolute transition-all scale-0 rotate-90 dark:rotate-0 dark:scale-100" fill="currentColor" height="16" viewbox="0 96 960 960" width="16" xmlns="http://www.w3.org/2000/svg">
+<path d="M480 936q-151 0-255.5-104.5T120 576q0-138 90-239.5T440 218q25-3 39 18t-1 44q-17 26-25.5 55t-8.5 61q0 90 63 153t153 63q31 0 61.5-9t54.5-25q21-14 43-1.5t19 39.5q-14 138-117.5 229T480 936Zm0-80q88 0 158-48.5T740 681q-20 5-40 8t-40 3q-123 0-209.5-86.5T364 396q0-20 3-40t8-40q-78 32-126.5 102T200 576q0 116 82 198t198 82Zm-10-270Z"></path>
+</svg>
+</button>
+</nav>
+</div>
+</div>
+</header>
+<div class="flex-1"><div class="container md:grid md:grid-cols-[220px_minmax(0,1fr)] md:gap-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-10"><aside :aria-hidden="!showSidebar" :class="{ 'translate-x-0': showSidebar }" class="fixed inset-y-0 left-0 md:top-14 z-50 md:z-30 bg-background md:bg-transparent transition-all duration-100 -translate-x-full md:translate-x-0 ml-0 p-6 md:p-0 md:-ml-2 md:h-[calc(100vh-3.5rem)] w-5/6 md:w-full overflow-y-auto border-r border-border md:sticky" id="left-sidebar">
+<a class="justify-start text-sm md:!hidden bg-background" href="index.html"><span class="font-bold text-clip whitespace-nowrap">Zen Documentation</span>
+</a>
+<div class="relative overflow-hidden md:overflow-auto my-4 md:my-0">
+<div class="overflow-y-auto h-full w-full relative pr-6"><nav class="table w-full min-w-full my-6 lg:my-8">
+<p class="caption" role="heading"><span class="caption-text">Learn by doing</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="getting_started.html">1. Run your first design</a></li>
+<li class="toctree-l1"><a class="reference internal" href="generating_your_first_bitstream.html">2. Build and modify an FPGA design</a></li>
+<li class="toctree-l1"><a class="reference internal" href="micropython_and_zen_link.html">3. Control the FPGA over Zen Link</a></li>
+<li class="toctree-l1"><a class="reference internal" href="custom_zen_link.html">4. Build your own Zen Link peripheral</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Build on Zen</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="introduction.html">How Zen works</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples.html">Examples by difficulty</a></li>
+<li class="toctree-l1"><a class="reference internal" href="example_compatibility.html">Example compatibility</a></li>
+<li class="toctree-l1"><a class="reference internal" href="verilog_style_guide.html">Designing RTL for Zen</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Set up your tools</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Hardware &amp; Interfaces</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="hardware_overview.html">Board architecture and compatibility</a></li>
+<li class="toctree-l1"><a class="reference internal" href="pinouts.html">Zen Pinouts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="zep.html">Zen Expansion Port (ZEP)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="zen_link.html">Zen Link architecture and protocol</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Support &amp; Resources</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="troubleshooting.html">Troubleshooting by checkpoint</a></li>
+<li class="toctree-l1"><a class="reference internal" href="board_recovery.html">Switch firmware and recover the board</a></li>
+<li class="toctree-l1"><a class="reference internal" href="board_validation.html">Verify a real Zen board</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reading_list.html">Further reading</a></li>
+</ul>
+</nav>
+</div>
+</div>
+<button @click="showSidebar = false" class="absolute md:hidden right-4 top-4 rounded-sm opacity-70 transition-opacity hover:opacity-100" type="button">
+<svg class="h-4 w-4" fill="currentColor" height="24" stroke="none" viewbox="0 96 960 960" width="24" xmlns="http://www.w3.org/2000/svg">
+<path d="M480 632 284 828q-11 11-28 11t-28-11q-11-11-11-28t11-28l196-196-196-196q-11-11-11-28t11-28q11-11 28-11t28 11l196 196 196-196q11-11 28-11t28 11q11 11 11 28t-11 28L536 576l196 196q11 11 11 28t-11 28q-11 11-28 11t-28-11L480 632Z"></path>
+</svg>
+</button>
+</aside>
+<main class="relative py-6 lg:gap-10 lg:py-8 xl:grid xl:grid-cols-[1fr_300px]">
+<div class="w-full min-w-0 mx-auto">
+<nav aria-label="breadcrumbs" class="flex items-center mb-4 space-x-1 text-sm text-muted-foreground">
+<a class="overflow-hidden text-ellipsis whitespace-nowrap hover:text-foreground" href="index.html">
+<span class="hidden md:inline">Zen Documentation</span>
+<svg aria-label="Home" class="md:hidden" fill="currentColor" height="18" stroke="none" viewbox="0 96 960 960" width="18" xmlns="http://www.w3.org/2000/svg">
+<path d="M240 856h120V616h240v240h120V496L480 316 240 496v360Zm-80 80V456l320-240 320 240v480H520V696h-80v240H160Zm320-350Z"></path>
+</svg>
+</a>
+<div class="mr-1">/</div><span aria-current="page" class="font-medium text-foreground overflow-hidden text-ellipsis whitespace-nowrap">Set up your tools</span>
+</nav>
+<div id="content" role="main">
+<section id="set-up-your-tools">
+<h1>Set up your tools</h1>
+<p>Install only the tools needed for your next step. You can run a prebuilt design before installing the FPGA toolchain.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Task</p></th>
+<th class="head"><p>Tools</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Load a prebuilt bitstream</p></td>
+<td><p>Choose MicroPython with <code class="docutils literal notranslate"><span class="pre">mpremote</span></code>, Arduino IDE with Arduino-Pico, or the Raspberry Pi Pico SDK with CMake</p></td>
+</tr>
+<tr class="row-odd"><td><p>Build an FPGA project from source</p></td>
+<td><p>Efinix Efinity 2026.1 or newer with Trion device support</p></td>
+</tr>
+<tr class="row-even"><td><p>Simulate RTL</p></td>
+<td><p>Icarus Verilog (<code class="docutils literal notranslate"><span class="pre">iverilog</span></code> and <code class="docutils literal notranslate"><span class="pre">vvp</span></code>); some tests also need cocotb 2.x or Python packages listed by the example</p></td>
+</tr>
+<tr class="row-odd"><td><p>Rebuild <code class="docutils literal notranslate"><span class="pre">fpga.mpy</span></code></p></td>
+<td><p>The MicroPython source matching your RP2350 firmware, GNU Make, and an Arm bare-metal GCC toolchain</p></td>
+</tr>
+</tbody>
+</table>
+<section id="set-up-the-rp2350b-toolchain">
+<h2>Set up the RP2350B toolchain</h2>
+<p>Pick one path. All three run on the same RP2350B; Efinity still builds the FPGA design separately.</p>
+<div class="sd-tab-set docutils">
+<input checked="checked" id="sd-tab-item-0" name="sd-tab-set-0" type="radio"/>
+<label class="sd-tab-label" data-sync-group="tab" data-sync-id="micropython" for="sd-tab-item-0">
+MicroPython</label><div class="sd-tab-content docutils">
+<p>From a terminal on your computer, check <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">--version</span></code> (use <code class="docutils literal notranslate"><span class="pre">python3</span></code> if needed). To keep tools separate from your system Python, you can create a virtual environment with <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">venv</span> <span class="pre">.venv</span></code>, then activate it using <code class="docutils literal notranslate"><span class="pre">source</span> <span class="pre">.venv/bin/activate</span></code> on Linux/macOS or <code class="docutils literal notranslate"><span class="pre">.venv\Scripts\Activate.ps1</span></code> in Windows PowerShell. Install <code class="docutils literal notranslate"><span class="pre">mpremote</span></code> in the environment you plan to use:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><code><span id="line-1">python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>mpremote
+</span><span id="line-2">python<span class="w"> </span>-m<span class="w"> </span>mpremote<span class="w"> </span>connect<span class="w"> </span>list
+</span></code></pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">mpremote</span></code> runs on the computer. MicroPython runs on the board. If the RP2350B is not already running MicroPython, confirm which firmware build supports your board before replacing the existing UF2. The <a class="reference external" href="https://micropython.org/download/">MicroPython board downloads</a> list firmware builds by target. The repository’s native <code class="docutils literal notranslate"><span class="pre">fpga.mpy</span></code> is for the Arm MicroPython target, not an RP2350 RISC-V build.</p>
+<p>If several serial devices are attached, specify the port in each command. Replace <code class="docutils literal notranslate"><span class="pre">/dev/ttyACM0</span></code> with the board’s actual port (for example <code class="docutils literal notranslate"><span class="pre">COM4</span></code> on Windows):</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><code><span id="line-1">python<span class="w"> </span>-m<span class="w"> </span>mpremote<span class="w"> </span>connect<span class="w"> </span>/dev/ttyACM0<span class="w"> </span>repl
+</span></code></pre></div>
+</div>
+<p>Print <code class="docutils literal notranslate"><span class="pre">print("Zen</span> <span class="pre">connected")</span></code> at <code class="docutils literal notranslate"><span class="pre">&gt;&gt;&gt;</span></code> to verify the interpreter. Press <code class="docutils literal notranslate"><span class="pre">Ctrl+X</span></code> to return to the terminal.</p>
+</div>
+<input id="sd-tab-item-1" name="sd-tab-set-0" type="radio"/>
+<label class="sd-tab-label" data-sync-group="tab" data-sync-id="arduino" for="sd-tab-item-1">
+Arduino IDE</label><div class="sd-tab-content docutils">
+<ol class="arabic">
+<li><p>Install <a class="reference external" href="https://www.arduino.cc/en/software/">Arduino IDE 2</a>. In <strong>Preferences → Additional Boards Manager URLs</strong>, add this Arduino-Pico package index:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span><code><span id="line-1">https://github.com/earlephilhower/arduino-pico/releases/download/global/package_rp2040_index.json
+</span></code></pre></div>
+</div>
+</li>
+<li><p>In <strong>Boards Manager</strong>, install <strong>Raspberry Pi Pico/RP2040/RP2350</strong> by Earle F. Philhower. See the <a class="reference external" href="https://arduino-pico.readthedocs.io/en/latest/install.html">Arduino-Pico installation guide</a>.</p></li>
+<li><p>Select <strong>Generic RP2350</strong>. Under <strong>Tools</strong>, select <strong>Chip Variant → RP2350B</strong>, <strong>CPU Architecture → ARM</strong>, and leave USB enabled (the default <strong>Pico SDK</strong> USB stack works). Use a no-filesystem flash layout that fits your board. <strong>2 MB (no FS)</strong> is sufficient for the demo if the RP2350B has at least 2 MiB of flash.</p>
+<a class="reference internal image-reference" href="_images/arduino-rp2350b-settings.png"><img alt="Arduino IDE Tools menu with Generic RP2350, ARM, and RP2350B highlighted" src="_images/arduino-rp2350b-settings.png" style="width: 380px;"/>
+</a>
+</li>
+<li><p>Install Python 3 too. It stages the sketch and embeds the FPGA binary; no LittleFS uploader or Shrike library is required.</p></li>
+</ol>
+<p>For the first upload, enter ROM BOOTSEL on the <strong>RP2350B</strong>. Hold its BOOTSEL control while connecting USB, following your board revision’s markings. The USB drive in this mode accepts <strong>RP2350 UF2 firmware</strong>; it is not where you copy a bare FPGA <code class="docutils literal notranslate"><span class="pre">.bin</span></code> file.</p>
+</div>
+<input id="sd-tab-item-2" name="sd-tab-set-0" type="radio"/>
+<label class="sd-tab-label" data-sync-group="tab" data-sync-id="pico-sdk" for="sd-tab-item-2">
+Raspberry Pi Pico SDK</label><div class="sd-tab-content docutils">
+<p>Install CMake (3.20+), Ninja, Python 3, and the Arm GNU embedded toolchain (<code class="docutils literal notranslate"><span class="pre">arm-none-eabi-gcc</span></code> and <code class="docutils literal notranslate"><span class="pre">arm-none-eabi-g++</span></code>, with Newlib and C++ runtime libraries). On Windows, use the toolchain environment from the <a class="reference external" href="https://www.raspberrypi.com/documentation/microcontrollers/c_sdk.html">official Raspberry Pi Pico setup instructions</a>. Check that <code class="docutils literal notranslate"><span class="pre">cmake</span> <span class="pre">--version</span></code>, <code class="docutils literal notranslate"><span class="pre">ninja</span> <span class="pre">--version</span></code>, and <code class="docutils literal notranslate"><span class="pre">arm-none-eabi-gcc</span> <span class="pre">--version</span></code> work in your terminal.</p>
+<p>For a reproducible setup, clone the SDK at the version used for this tutorial. From a directory beside your Zen checkout:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><code><span id="line-1">git<span class="w"> </span>clone<span class="w"> </span>--branch<span class="w"> </span><span class="m">2</span>.2.0<span class="w"> </span>--recurse-submodules<span class="w"> </span>https://github.com/raspberrypi/pico-sdk.git
+</span></code></pre></div>
+</div>
+<p>Remember the resulting directory; you will pass its path as <code class="docutils literal notranslate"><span class="pre">PICO_SDK_PATH</span></code>. The SDK’s TinyUSB submodule is needed for USB logs. The first build may fetch and build <code class="docutils literal notranslate"><span class="pre">picotool</span></code> to package the UF2, so keep the host online or install a matching <code class="docutils literal notranslate"><span class="pre">picotool</span></code> in advance.</p>
+<p>The example supplies a minimal <code class="docutils literal notranslate"><span class="pre">zen_rp2350b</span></code> SDK target with USB logging and no default UART, LED, or SPI pin assignments borrowed from another board. Its default linker window is 2 MiB, not a statement of the board’s installed flash size.</p>
+</div>
+</div>
+<p>See <a class="reference internal" href="board_recovery.html"><span class="std std-doc">Switch firmware and recover the board</span></a> for a BOOT button photo, MicroPython backup commands, and the steps for restoring the interpreter and its files.</p>
+</section>
+<section id="build-fpga-images-efinity">
+<h2>Build FPGA images: Efinity</h2>
+<p>Install <a class="reference external" href="https://www.efinixinc.com/support/">Efinity</a> with Trion support. Launch the IDE, open an example’s <code class="docutils literal notranslate"><span class="pre">.xml</span></code>, and verify that its FPGA device is available. Keep the <code class="docutils literal notranslate"><span class="pre">.peri.xml</span></code> and <code class="docutils literal notranslate"><span class="pre">.sdc</span></code> files with the project: they describe board connections and timing. The <a class="reference internal" href="generating_your_first_bitstream.html"><span class="std std-doc">build tutorial</span></a> shows the full flow.</p>
+</section>
+<section id="run-hardware-free-checks-icarus-and-cocotb">
+<h2>Run hardware-free checks: Icarus and cocotb</h2>
+<p>Install Icarus Verilog and check that <code class="docutils literal notranslate"><span class="pre">iverilog</span> <span class="pre">-V</span></code> and <code class="docutils literal notranslate"><span class="pre">vvp</span> <span class="pre">-V</span></code> run. Examples with <code class="docutils literal notranslate"><span class="pre">run-sim.sh</span></code> use Bash; on Windows, a Bash environment with access to Icarus (such as WSL with the tools installed inside it) is a straightforward way to run them. Install cocotb for the Zen Link, PWM, and ALU suites:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><code><span id="line-1">python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s1">'cocotb&gt;=2,&lt;3'</span>
+</span></code></pre></div>
+</div>
+<p>The base Zen Link suite also invokes host <code class="docutils literal notranslate"><span class="pre">gcc</span></code> to compile the C driver shim. A successful simulator run needs no FPGA board or Efinity license.</p>
+</section>
+<section id="rebuild-the-native-module-when-the-firmware-changes">
+<span id="rebuild-fpga-module"></span><h2>Rebuild the native module when the firmware changes</h2>
+<p>Use the MicroPython source that matches the firmware on your board. The Makefile targets <code class="docutils literal notranslate"><span class="pre">armv7m</span></code> and calls MicroPython’s native module tools; have <code class="docutils literal notranslate"><span class="pre">make</span></code>, Python, and <code class="docutils literal notranslate"><span class="pre">arm-none-eabi-gcc</span></code> available. If rebuilding after switching MicroPython versions, use a clean working copy or clear the old <code class="docutils literal notranslate"><span class="pre">zink/mcu/build-armv7m/</span></code> intermediates and back up the existing <code class="docutils literal notranslate"><span class="pre">fpga.mpy</span></code> first. From the repository root:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><code><span id="line-1">make<span class="w"> </span>-C<span class="w"> </span>zink/mcu<span class="w"> </span>-f<span class="w"> </span>Makefile.txt<span class="w"> </span><span class="nv">MPY_DIR</span><span class="o">=</span>/path/to/micropython
+</span></code></pre></div>
+</div>
+<p>Copy the result with <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">mpremote</span> <span class="pre">cp</span> <span class="pre">zink/mcu/fpga.mpy</span> <span class="pre">:</span></code>. Check that <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">fpga</span></code> succeeds in a fresh REPL session. A successful import only verifies module compatibility. Load a link-enabled bitstream and run <code class="docutils literal notranslate"><span class="pre">fpga.link_ok()</span></code> to verify the connection to the FPGA.</p>
+</section>
+</section>
+</div><div class="flex justify-between items-center pt-6 mt-12 border-t border-border gap-4">
+<div class="mr-auto">
+<a class="inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors border border-input hover:bg-accent hover:text-accent-foreground py-2 px-4" href="verilog_style_guide.html">
+<svg class="mr-2 h-4 w-4" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+<polyline points="15 18 9 12 15 6"></polyline>
+</svg>
+        Designing RTL for Zen
+      </a>
+</div>
+<div class="ml-auto">
+<a class="inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors border border-input hover:bg-accent hover:text-accent-foreground py-2 px-4" href="hardware_overview.html">
+        Board architecture and compatibility
+        <svg class="ml-2 h-4 w-4" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+<polyline points="9 18 15 12 9 6"></polyline>
+</svg>
+</a>
+</div>
+</div></div><aside class="hidden text-sm xl:block" id="right-sidebar">
+<div class="sticky top-16 -mt-10 max-h-[calc(100vh-5rem)] h-full overflow-y-auto pt-6 space-y-2"><p class="font-medium">On this page</p>
+<ul>
+<li><a :data-current="activeSection === '#set-up-the-rp2350b-toolchain'" class="reference internal" href="#set-up-the-rp2350b-toolchain">Set up the RP2350B toolchain</a></li>
+<li><a :data-current="activeSection === '#build-fpga-images-efinity'" class="reference internal" href="#build-fpga-images-efinity">Build FPGA images: Efinity</a></li>
+<li><a :data-current="activeSection === '#run-hardware-free-checks-icarus-and-cocotb'" class="reference internal" href="#run-hardware-free-checks-icarus-and-cocotb">Run hardware-free checks: Icarus and cocotb</a></li>
+<li><a :data-current="activeSection === '#rebuild-the-native-module-when-the-firmware-changes'" class="reference internal" href="#rebuild-the-native-module-when-the-firmware-changes">Rebuild the native module when the firmware changes</a></li>
+</ul>
+</div>
+</aside>
+</main>
+</div>
+</div><footer class="py-6 border-t border-border md:py-0">
+<div class="container flex flex-col items-center justify-between gap-4 md:h-24 md:flex-row">
+<div class="flex flex-col items-center gap-4 px-8 md:flex-row md:gap-2 md:px-0">
+<p class="text-sm leading-loose text-center text-muted-foreground md:text-left">Built with <a class="font-medium underline underline-offset-4" href="https://www.sphinx-doc.org" rel="noreferrer">Sphinx 8.1.3</a></p>
+</div>
+</div>
+</footer>
+</div>
+<script src="_static/documentation_options.js?v=5929fcd5"></script>
+<script src="_static/doctools.js?v=9bcbadda"></script>
+<script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+<script defer="defer" src="_static/theme.js?v=49cc6205"></script>
+<script src="_static/design-tabs.js?v=f930bc37"></script>
+</body>
+</html>

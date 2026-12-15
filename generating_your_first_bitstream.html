@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+
+<html :class="{ 'dark' : darkMode === true }" data-content_root="./" lang="en" x-data="{ darkMode: $persist(window.matchMedia('(prefers-color-scheme: dark)').matches), activeSection: ''}">
+<head>
+<script>
+    (function () {
+      // Set initial color scheme
+      if ((localStorage.getItem("_x_darkMode") === "true") || (window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+        document.documentElement.classList.add("dark");
+      }
+
+      // Watch for media preference changes
+      window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (event) => {
+        localStorage.setItem("_x_darkMode", event.matches);
+        document.documentElement.classList.toggle("dark", event.matches);
+      });
+    })();
+  </script>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta charset="utf-8"/>
+<meta content="#ffffff" media="(prefers-color-scheme: light)" name="theme-color"/>
+<meta content="#030711" media="(prefers-color-scheme: dark)" name="theme-color"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>2. Build and modify an FPGA design | Zen Documentation</title>
+<meta content="2. Build and modify an FPGA design | Zen Documentation" property="og:title"/>
+<meta content="2. Build and modify an FPGA design | Zen Documentation" name="twitter:title"/>
+<link href="_static/pygments.css?v=e72c8e07" rel="stylesheet" type="text/css"/>
+<link href="_static/theme.css?v=009055c6" rel="stylesheet" type="text/css"/>
+<link href="_static/sphinx-design.min.css?v=95c83b7e" rel="stylesheet" type="text/css"/>
+<link href="_static/awesome-sphinx-design.css?v=b41b1d54" rel="stylesheet" type="text/css"/>
+<link href="search.html" rel="search" title="Search"/>
+<link href="genindex.html" rel="index" title="Index"/>
+<link href="micropython_and_zen_link.html" rel="next" title="3. Control the FPGA over Zen Link"/>
+<link href="getting_started.html" rel="prev" title="1. Run your first design"/>
+</head>
+<body :class="{ 'overflow-hidden': showSidebar }" class="min-h-screen font-sans antialiased bg-background text-foreground" x-data="{ showSidebar: false, showScrollTop: false }">
+<div @click.self="showSidebar = false" class="fixed inset-0 z-50 overflow-hidden bg-background/80 backdrop-blur-sm md:hidden" x-cloak="" x-show="showSidebar"></div><div class="relative flex flex-col min-h-screen" id="page"><a class="absolute top-0 left-0 z-[100] block bg-background p-4 text-xl transition -translate-x-full opacity-0 focus:translate-x-0 focus:opacity-100" href="#content">
+      Skip to content
+    </a><header class="sticky top-0 z-40 w-full border-b shadow-xs border-border bg-background/90 backdrop-blur"><div class="container flex items-center h-14">
+<div class="hidden mr-4 md:flex">
+<a class="flex items-center mr-6" href="index.html"><span class="hidden font-bold sm:inline-block text-clip whitespace-nowrap">Zen Documentation</span>
+</a></div><button @click="showSidebar = true" class="inline-flex items-center justify-center h-10 px-0 py-2 mr-2 text-base font-medium transition-colors rounded-md hover:text-accent-foreground hover:bg-transparent md:hidden" type="button">
+<svg aria-hidden="true" fill="currentColor" height="24" viewbox="0 96 960 960" width="24" xmlns="http://www.w3.org/2000/svg">
+<path d="M152.587 825.087q-19.152 0-32.326-13.174t-13.174-32.326q0-19.152 13.174-32.326t32.326-13.174h440q19.152 0 32.326 13.174t13.174 32.326q0 19.152-13.174 32.326t-32.326 13.174h-440Zm0-203.587q-19.152 0-32.326-13.174T107.087 576q0-19.152 13.174-32.326t32.326-13.174h320q19.152 0 32.326 13.174T518.087 576q0 19.152-13.174 32.326T472.587 621.5h-320Zm0-203.587q-19.152 0-32.326-13.174t-13.174-32.326q0-19.152 13.174-32.326t32.326-13.174h440q19.152 0 32.326 13.174t13.174 32.326q0 19.152-13.174 32.326t-32.326 13.174h-440ZM708.913 576l112.174 112.174q12.674 12.674 12.674 31.826t-12.674 31.826Q808.413 764.5 789.261 764.5t-31.826-12.674l-144-144Q600 594.391 600 576t13.435-31.826l144-144q12.674-12.674 31.826-12.674t31.826 12.674q12.674 12.674 12.674 31.826t-12.674 31.826L708.913 576Z"></path>
+</svg>
+<span class="sr-only">Toggle navigation menu</span>
+</button>
+<div class="flex items-center justify-between flex-1 gap-2 sm:gap-4 md:justify-end">
+<div class="flex-1 w-full md:w-auto md:flex-none"><form @keydown.k.window.meta="$refs.search.focus()" action="search.html" class="relative flex items-center group" id="searchbox" method="get">
+<input aria-label="Search the docs" class="inline-flex items-center font-medium transition-colors bg-transparent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background border border-input hover:bg-accent focus:bg-accent hover:text-accent-foreground focus:text-accent-foreground hover:placeholder-accent-foreground py-2 px-4 relative h-9 w-full justify-start rounded-[0.5rem] text-sm text-muted-foreground sm:pr-12 md:w-40 lg:w-64" id="search-input" name="q" placeholder="Search ..." type="search" x-ref="search"/>
+<kbd class="pointer-events-none absolute right-1.5 top-2 hidden h-5 select-none text-muted-foreground items-center gap-1 rounded border border-border bg-muted px-1.5 font-mono text-[10px] font-medium opacity-100 sm:flex group-hover:bg-accent group-hover:text-accent-foreground">
+<span class="text-xs">⌘</span>
+    K
+  </kbd>
+</form>
+</div>
+<nav class="flex items-center gap-1">
+<button @click="darkMode = !darkMode" class="relative inline-flex items-center justify-center px-0 text-sm font-medium transition-colors rounded-md hover:bg-accent hover:text-accent-foreground h-9 w-9" title="Toggle color scheme" type="button">
+<svg class="absolute transition-all scale-100 rotate-0 dark:-rotate-90 dark:scale-0" fill="currentColor" height="16" viewbox="0 96 960 960" width="16" xmlns="http://www.w3.org/2000/svg">
+<path d="M480 685q45.456 0 77.228-31.772Q589 621.456 589 576q0-45.456-31.772-77.228Q525.456 467 480 467q-45.456 0-77.228 31.772Q371 530.544 371 576q0 45.456 31.772 77.228Q434.544 685 480 685Zm0 91q-83 0-141.5-58.5T280 576q0-83 58.5-141.5T480 376q83 0 141.5 58.5T680 576q0 83-58.5 141.5T480 776ZM80 621.5q-19.152 0-32.326-13.174T34.5 576q0-19.152 13.174-32.326T80 530.5h80q19.152 0 32.326 13.174T205.5 576q0 19.152-13.174 32.326T160 621.5H80Zm720 0q-19.152 0-32.326-13.174T754.5 576q0-19.152 13.174-32.326T800 530.5h80q19.152 0 32.326 13.174T925.5 576q0 19.152-13.174 32.326T880 621.5h-80Zm-320-320q-19.152 0-32.326-13.174T434.5 256v-80q0-19.152 13.174-32.326T480 130.5q19.152 0 32.326 13.174T525.5 176v80q0 19.152-13.174 32.326T480 301.5Zm0 720q-19.152 0-32.326-13.17Q434.5 995.152 434.5 976v-80q0-19.152 13.174-32.326T480 850.5q19.152 0 32.326 13.174T525.5 896v80q0 19.152-13.174 32.33-13.174 13.17-32.326 13.17ZM222.174 382.065l-43-42Q165.5 327.391 166 308.239t13.174-33.065q13.435-13.674 32.587-13.674t32.065 13.674l42.239 43q12.674 13.435 12.555 31.706-.12 18.272-12.555 31.946-12.674 13.674-31.445 13.413-18.772-.261-32.446-13.174Zm494 494.761-42.239-43q-12.674-13.435-12.674-32.087t12.674-31.565Q686.609 756.5 705.38 757q18.772.5 32.446 13.174l43 41.761Q794.5 824.609 794 843.761t-13.174 33.065Q767.391 890.5 748.239 890.5t-32.065-13.674Zm-42-494.761Q660.5 369.391 661 350.62q.5-18.772 13.174-32.446l41.761-43Q728.609 261.5 747.761 262t33.065 13.174q13.674 13.435 13.674 32.587t-13.674 32.065l-43 42.239q-13.435 12.674-31.706 12.555-18.272-.12-31.946-12.555Zm-495 494.761Q165.5 863.391 165.5 844.239t13.674-32.065l43-42.239q13.435-12.674 32.087-12.674t31.565 12.674Q299.5 782.609 299 801.38q-.5 18.772-13.174 32.446l-41.761 43Q231.391 890.5 212.239 890t-33.065-13.174ZM480 576Z"></path>
+</svg>
+<svg class="absolute transition-all scale-0 rotate-90 dark:rotate-0 dark:scale-100" fill="currentColor" height="16" viewbox="0 96 960 960" width="16" xmlns="http://www.w3.org/2000/svg">
+<path d="M480 936q-151 0-255.5-104.5T120 576q0-138 90-239.5T440 218q25-3 39 18t-1 44q-17 26-25.5 55t-8.5 61q0 90 63 153t153 63q31 0 61.5-9t54.5-25q21-14 43-1.5t19 39.5q-14 138-117.5 229T480 936Zm0-80q88 0 158-48.5T740 681q-20 5-40 8t-40 3q-123 0-209.5-86.5T364 396q0-20 3-40t8-40q-78 32-126.5 102T200 576q0 116 82 198t198 82Zm-10-270Z"></path>
+</svg>
+</button>
+</nav>
+</div>
+</div>
+</header>
+<div class="flex-1"><div class="container md:grid md:grid-cols-[220px_minmax(0,1fr)] md:gap-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-10"><aside :aria-hidden="!showSidebar" :class="{ 'translate-x-0': showSidebar }" class="fixed inset-y-0 left-0 md:top-14 z-50 md:z-30 bg-background md:bg-transparent transition-all duration-100 -translate-x-full md:translate-x-0 ml-0 p-6 md:p-0 md:-ml-2 md:h-[calc(100vh-3.5rem)] w-5/6 md:w-full overflow-y-auto border-r border-border md:sticky" id="left-sidebar">
+<a class="justify-start text-sm md:!hidden bg-background" href="index.html"><span class="font-bold text-clip whitespace-nowrap">Zen Documentation</span>
+</a>
+<div class="relative overflow-hidden md:overflow-auto my-4 md:my-0">
+<div class="overflow-y-auto h-full w-full relative pr-6"><nav class="table w-full min-w-full my-6 lg:my-8">
+<p class="caption" role="heading"><span class="caption-text">Learn by doing</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="getting_started.html">1. Run your first design</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">2. Build and modify an FPGA design</a></li>
+<li class="toctree-l1"><a class="reference internal" href="micropython_and_zen_link.html">3. Control the FPGA over Zen Link</a></li>
+<li class="toctree-l1"><a class="reference internal" href="custom_zen_link.html">4. Build your own Zen Link peripheral</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Build on Zen</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="introduction.html">How Zen works</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples.html">Examples by difficulty</a></li>
+<li class="toctree-l1"><a class="reference internal" href="example_compatibility.html">Example compatibility</a></li>
+<li class="toctree-l1"><a class="reference internal" href="verilog_style_guide.html">Designing RTL for Zen</a></li>
+<li class="toctree-l1"><a class="reference internal" href="tools_setup_guide.html">Set up your tools</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Hardware &amp; Interfaces</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="hardware_overview.html">Board architecture and compatibility</a></li>
+<li class="toctree-l1"><a class="reference internal" href="pinouts.html">Zen Pinouts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="zep.html">Zen Expansion Port (ZEP)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="zen_link.html">Zen Link architecture and protocol</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Support &amp; Resources</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="troubleshooting.html">Troubleshooting by checkpoint</a></li>
+<li class="toctree-l1"><a class="reference internal" href="board_recovery.html">Switch firmware and recover the board</a></li>
+<li class="toctree-l1"><a class="reference internal" href="board_validation.html">Verify a real Zen board</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reading_list.html">Further reading</a></li>
+</ul>
+</nav>
+</div>
+</div>
+<button @click="showSidebar = false" class="absolute md:hidden right-4 top-4 rounded-sm opacity-70 transition-opacity hover:opacity-100" type="button">
+<svg class="h-4 w-4" fill="currentColor" height="24" stroke="none" viewbox="0 96 960 960" width="24" xmlns="http://www.w3.org/2000/svg">
+<path d="M480 632 284 828q-11 11-28 11t-28-11q-11-11-11-28t11-28l196-196-196-196q-11-11-11-28t11-28q11-11 28-11t28 11l196 196 196-196q11-11 28-11t28 11q11 11 11 28t-11 28L536 576l196 196q11 11 11 28t-11 28q-11 11-28 11t-28-11L480 632Z"></path>
+</svg>
+</button>
+</aside>
+<main class="relative py-6 lg:gap-10 lg:py-8 xl:grid xl:grid-cols-[1fr_300px]">
+<div class="w-full min-w-0 mx-auto">
+<nav aria-label="breadcrumbs" class="flex items-center mb-4 space-x-1 text-sm text-muted-foreground">
+<a class="overflow-hidden text-ellipsis whitespace-nowrap hover:text-foreground" href="index.html">
+<span class="hidden md:inline">Zen Documentation</span>
+<svg aria-label="Home" class="md:hidden" fill="currentColor" height="18" stroke="none" viewbox="0 96 960 960" width="18" xmlns="http://www.w3.org/2000/svg">
+<path d="M240 856h120V616h240v240h120V496L480 316 240 496v360Zm-80 80V456l320-240 320 240v480H520V696h-80v240H160Zm320-350Z"></path>
+</svg>
+</a>
+<div class="mr-1">/</div><span aria-current="page" class="font-medium text-foreground overflow-hidden text-ellipsis whitespace-nowrap">2. Build and modify an FPGA design</span>
+</nav>
+<div id="content" role="main">
+<section id="build-and-modify-an-fpga-design">
+<h1>2. Build and modify an FPGA design</h1>
+<p><strong>Goal:</strong> take the R4 LED blinker from Verilog to a working FPGA image, then change the rate and prove that your edit reached the board. Complete <a class="reference internal" href="getting_started.html"><span class="std std-doc">the first design tutorial</span></a> first so USB and bitstream loading are already known to work. This checked-in project targets <strong>Zen R4 (T4F81)</strong>; on R8 you can still run the simulation to learn the design, but you need a verified T8F81 project, pin assignments, and timing constraints before producing an R8 image.</p>
+<section id="understand-the-project-files">
+<h2>1. Understand the project files</h2>
+<p>Open <code class="docutils literal notranslate"><span class="pre">examples/led-blink/</span></code> in the repository. Each layer answers a different question:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>File</p></th>
+<th class="head"><p>What it tells you</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">led-blink.xml</span></code></p></td>
+<td><p>Which FPGA to build for, which Verilog files to compile, and which module is the top level.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">led-blink.peri.xml</span></code></p></td>
+<td><p>Which physical pins and PLL resources Efinity should use.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sdc/led-blink.sdc</span></code></p></td>
+<td><p>How fast the fabric clock is expected to run.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">rtl/led-blink.v</span></code></p></td>
+<td><p>The reusable circuit: count clock edges, toggle the LED state, then start counting from zero again.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">rtl/led-blink-zen4-top.v</span></code></p></td>
+<td><p>The board wrapper: pick the counter threshold and invert the LED signal, because a low FPGA output lights this LED.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sim/tb-led-blink.v</span></code></p></td>
+<td><p>The logic check: use a small threshold so the test can see toggles quickly.</p></td>
+</tr>
+</tbody>
+</table>
+<p>At 50 MHz, a clock cycle lasts 20 ns. The board wrapper supplies <code class="docutils literal notranslate"><span class="pre">HALF_CLKS</span> <span class="pre">=</span> <span class="pre">50_000_000</span></code>. The core counts from zero through that value, inclusive, so the output toggles approximately once per second and completes a full on/off cycle in approximately two seconds.</p>
+</section>
+<section id="simulate-before-building">
+<h2>2. Simulate before building</h2>
+<p>Install Icarus Verilog as described in <a class="reference internal" href="tools_setup_guide.html"><span class="std std-doc">Set up your tools</span></a>. Then run from the repository root:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><code><span id="line-1">bash<span class="w"> </span>examples/led-blink/sim/run-sim.sh
+</span></code></pre></div>
+</div>
+<p>Look for <code class="docutils literal notranslate"><span class="pre">ALL</span> <span class="pre">PASS</span></code>. The test checks the counter and toggles without waiting a second of simulated time per transition. It does not verify the installed board clock, LED pin, or post-route timing.</p>
+</section>
+<section id="compile-a-baseline-image">
+<h2>3. Compile a baseline image</h2>
+<ol class="arabic">
+<li><p>Open <code class="docutils literal notranslate"><span class="pre">examples/led-blink/led-blink.xml</span></code> in Efinity. Confirm <strong>Trion T4F81</strong> and top module <code class="docutils literal notranslate"><span class="pre">led_blink_zen4_top</span></code>.</p>
+<a class="reference internal image-reference" href="_images/efinity-device-and-top.png"><img alt="Efinity project dashboard with the LED Blink top module and T4F81 device properties" src="_images/efinity-device-and-top.png" style="width: 350px;"/>
+</a>
+</li>
+<li><p>In <strong>Interface Designer</strong>, run <strong>Check Design</strong> and <strong>Generate Efinity Constraints</strong>. The project connects the 50 MHz oscillator through the PLL to the top-level <code class="docutils literal notranslate"><span class="pre">clk</span></code> and routes <code class="docutils literal notranslate"><span class="pre">led1</span></code> to the onboard LED.</p>
+<p><img alt="Interface Designer showing the LED Blink clock and pad configuration" src="_images/efinity-interface-designer.png"/></p>
+<p><img alt="Close-up: Check Design and Generate Efinity Constraints are adjacent toolbar buttons" src="_images/efinity-interface-designer-closeup.png"/></p>
+</li>
+<li><p>Run <strong>Synthesis → Place &amp; Route → Bitstream</strong>. Synthesis translates RTL into primitives; place and route assigns and connects physical FPGA resources. Check the timing report before loading the result. If the flow stops with a missing LPF file, regenerate the Interface Designer constraints and try again.</p></li>
+<li><p>Check the timestamp of <code class="docutils literal notranslate"><span class="pre">examples/led-blink/outflow/led-blink.hex.bin</span></code>. Use this newly generated binary, rather than the copy under <code class="docutils literal notranslate"><span class="pre">bitstream/</span></code>, to test what you just built.</p></li>
+</ol>
+</section>
+<section id="load-and-compare">
+<h2>4. Load and compare</h2>
+<div class="sd-tab-set docutils">
+<input checked="checked" id="sd-tab-item-0" name="sd-tab-set-0" type="radio"/>
+<label class="sd-tab-label" data-sync-group="tab" data-sync-id="micropython" for="sd-tab-item-0">
+MicroPython</label><div class="sd-tab-content docutils">
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><code><span id="line-1"><span class="go">python -m mpremote cp examples/led-blink/outflow/led-blink.hex.bin :led-blink-built.hex.bin</span>
+</span></code></pre></div>
+</div>
+<p>In your local <code class="docutils literal notranslate"><span class="pre">zen-loader.py</span></code> from <a class="reference internal" href="getting_started.html#run-bitstream"><span class="std std-ref">Run the configuration loader</span></a>, set <code class="docutils literal notranslate"><span class="pre">FILE_NAME</span> <span class="pre">=</span> <span class="pre">'led-blink-built.hex.bin'</span></code>, then run <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">mpremote</span> <span class="pre">run</span> <span class="pre">zen-loader.py</span></code>. You should see <code class="docutils literal notranslate"><span class="pre">CDONE</span> <span class="pre">=</span> <span class="pre">1</span></code> followed by LED 1 toggling roughly once per second. The LED/button patterns from the first tutorial are no longer running; this image only drives the blinker.</p>
+</div>
+<input id="sd-tab-item-1" name="sd-tab-set-0" type="radio"/>
+<label class="sd-tab-label" data-sync-group="tab" data-sync-id="arduino" for="sd-tab-item-1">
+Arduino IDE</label><div class="sd-tab-content docutils">
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><code><span id="line-1">python<span class="w"> </span>bring-up/mcu/native/prepare-demo.py<span class="w"> </span>--board<span class="w"> </span>r4<span class="w"> </span>--demo<span class="w"> </span>blink<span class="w"> </span>--bitstream<span class="w"> </span>examples/led-blink/outflow/led-blink.hex.bin<span class="w"> </span>--arduino<span class="w"> </span>bring-up/mcu/native/build/arduino-blink
+</span></code></pre></div>
+</div>
+<p>Open <code class="docutils literal notranslate"><span class="pre">bring-up/mcu/native/build/arduino-blink/zen_fpga_demo/zen_fpga_demo.ino</span></code> and upload as in <a class="reference internal" href="getting_started.html"><span class="std std-doc">Run your first design</span></a>. Verify <code class="docutils literal notranslate"><span class="pre">CDONE</span> <span class="pre">=</span> <span class="pre">1</span></code> and LED 1 toggling roughly once per second. Rerun the preparation command and upload again after rebuilding the FPGA image; rebuilding it alone doesn’t update the embedded bytes in the MCU firmware.</p>
+</div>
+<input id="sd-tab-item-2" name="sd-tab-set-0" type="radio"/>
+<label class="sd-tab-label" data-sync-group="tab" data-sync-id="pico-sdk" for="sd-tab-item-2">
+Raspberry Pi Pico SDK</label><div class="sd-tab-content docutils">
+<p>Use an absolute path for the Efinity output in <code class="docutils literal notranslate"><span class="pre">ZEN_BITSTREAM</span></code> (the example below uses bash syntax from the repo root):</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><code><span id="line-1">cmake<span class="w"> </span>-S<span class="w"> </span>bring-up/mcu/native<span class="w"> </span>-B<span class="w"> </span>bring-up/mcu/native/build/r4-built<span class="w"> </span>-G<span class="w"> </span>Ninja<span class="w"> </span>-DPICO_SDK_PATH<span class="o">=</span>/absolute/path/to/pico-sdk<span class="w"> </span>-DZEN_BOARD<span class="o">=</span>r4<span class="w"> </span>-DZEN_DEMO<span class="o">=</span>blink<span class="w"> </span>-DZEN_BITSTREAM<span class="o">=</span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/examples/led-blink/outflow/led-blink.hex.bin"</span>
+</span><span id="line-2">cmake<span class="w"> </span>--build<span class="w"> </span>bring-up/mcu/native/build/r4-built
+</span></code></pre></div>
+</div>
+<p>Upload <code class="docutils literal notranslate"><span class="pre">bring-up/mcu/native/build/r4-built/zen_fpga_demo.uf2</span></code>. Verify <code class="docutils literal notranslate"><span class="pre">CDONE</span> <span class="pre">=</span> <span class="pre">1</span></code> and LED 1 toggling roughly once per second. After Efinity regenerates the binary, run the CMake build command again and copy the new UF2 to the board.</p>
+</div>
+</div>
+</section>
+<section id="change-the-rate-and-prove-the-new-image-is-running">
+<h2>5. Change the rate and prove the new image is running</h2>
+<ol class="arabic simple">
+<li><p>In <code class="docutils literal notranslate"><span class="pre">rtl/led-blink-zen4-top.v</span></code>, change the wrapper’s <code class="docutils literal notranslate"><span class="pre">HALF_CLKS(50_000_000)</span></code> to <code class="docutils literal notranslate"><span class="pre">HALF_CLKS(12_500_000)</span></code>. This keeps the physical clock at 50 MHz and shortens the number of cycles between toggles by four.</p></li>
+<li><p>Rerun the simulation and Efinity flow. The simulation uses its own threshold, so the hardware comparison below verifies the changed wrapper setting.</p></li>
+<li><p>Repeat the load steps for your toolchain. With MicroPython, use a new board filename such as <code class="docutils literal notranslate"><span class="pre">led-blink-fast.hex.bin</span></code> and update <code class="docutils literal notranslate"><span class="pre">FILE_NAME</span></code>. With Arduino or Pico SDK, regenerate the embedded image and upload the newly built MCU firmware.</p></li>
+<li><p>Expect an LED transition about every quarter second, for a full on/off cycle about every half second. If it still runs at the old rate, verify the FPGA output timestamp and which file the loader used before editing the RTL again.</p></li>
+</ol>
+<p><strong>Next:</strong> <a class="reference internal" href="micropython_and_zen_link.html"><span class="std std-doc">Control an FPGA design from MicroPython</span></a>. To design your own top module, see <a class="reference internal" href="verilog_style_guide.html"><span class="std std-doc">Designing RTL for Zen</span></a>.</p>
+</section>
+</section>
+</div><div class="flex justify-between items-center pt-6 mt-12 border-t border-border gap-4">
+<div class="mr-auto">
+<a class="inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors border border-input hover:bg-accent hover:text-accent-foreground py-2 px-4" href="getting_started.html">
+<svg class="mr-2 h-4 w-4" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+<polyline points="15 18 9 12 15 6"></polyline>
+</svg>
+        1. Run your first design
+      </a>
+</div>
+<div class="ml-auto">
+<a class="inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors border border-input hover:bg-accent hover:text-accent-foreground py-2 px-4" href="micropython_and_zen_link.html">
+        3. Control the FPGA over Zen Link
+        <svg class="ml-2 h-4 w-4" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+<polyline points="9 18 15 12 9 6"></polyline>
+</svg>
+</a>
+</div>
+</div></div><aside class="hidden text-sm xl:block" id="right-sidebar">
+<div class="sticky top-16 -mt-10 max-h-[calc(100vh-5rem)] h-full overflow-y-auto pt-6 space-y-2"><p class="font-medium">On this page</p>
+<ul>
+<li><a :data-current="activeSection === '#understand-the-project-files'" class="reference internal" href="#understand-the-project-files">1. Understand the project files</a></li>
+<li><a :data-current="activeSection === '#simulate-before-building'" class="reference internal" href="#simulate-before-building">2. Simulate before building</a></li>
+<li><a :data-current="activeSection === '#compile-a-baseline-image'" class="reference internal" href="#compile-a-baseline-image">3. Compile a baseline image</a></li>
+<li><a :data-current="activeSection === '#load-and-compare'" class="reference internal" href="#load-and-compare">4. Load and compare</a></li>
+<li><a :data-current="activeSection === '#change-the-rate-and-prove-the-new-image-is-running'" class="reference internal" href="#change-the-rate-and-prove-the-new-image-is-running">5. Change the rate and prove the new image is running</a></li>
+</ul>
+</div>
+</aside>
+</main>
+</div>
+</div><footer class="py-6 border-t border-border md:py-0">
+<div class="container flex flex-col items-center justify-between gap-4 md:h-24 md:flex-row">
+<div class="flex flex-col items-center gap-4 px-8 md:flex-row md:gap-2 md:px-0">
+<p class="text-sm leading-loose text-center text-muted-foreground md:text-left">Built with <a class="font-medium underline underline-offset-4" href="https://www.sphinx-doc.org" rel="noreferrer">Sphinx 8.1.3</a></p>
+</div>
+</div>
+</footer>
+</div>
+<script src="_static/documentation_options.js?v=5929fcd5"></script>
+<script src="_static/doctools.js?v=9bcbadda"></script>
+<script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+<script defer="defer" src="_static/theme.js?v=49cc6205"></script>
+<script src="_static/design-tabs.js?v=f930bc37"></script>
+</body>
+</html>
