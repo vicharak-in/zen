@@ -48,10 +48,13 @@ The colon identifies the RP2350B filesystem. Both commands store the selected fi
 (run-bitstream)=
 ### Run the configuration loader
 
-Make a local copy of `bring-up/mcu/rp_fpga_flash.py` named `zen-loader.py` in the repository root. In the copy, change the `FILE_NAME` line to:
+With the [Zen RP2350B firmware](tools_setup_guide.md), the loader is built in. At the REPL, `import zen` then call `zen.flash('led-btn.bin')` for PCB R0.2 or `zen.flash('led-btn.bin', revision='R0.1')` for PCB R0.1. The return value is the number of payload bytes sent after `CDONE` rises. To reuse the loader in the following tutorials, save this as `zen-loader.py` on your computer:
 
 ```python
+import zen
 FILE_NAME = 'led-btn.bin'
+sent = zen.flash(FILE_NAME, revision='R0.2')  # change to R0.1 for that PCB
+print('sent', sent, 'bytes, CDONE = 1')
 ```
 
 Then run the local script **on the RP2350B** using `mpremote`:

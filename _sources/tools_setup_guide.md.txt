@@ -24,7 +24,7 @@ python -m pip install mpremote
 python -m mpremote connect list
 ```
 
-`mpremote` runs on the computer. MicroPython runs on the board. If the RP2350B is not already running MicroPython, confirm which firmware build supports your board before replacing the existing UF2. The [MicroPython board downloads](https://micropython.org/download/) list firmware builds by target. The repository's native `fpga.mpy` is for the Arm MicroPython target, not an RP2350 RISC-V build.
+`mpremote` runs on the computer. MicroPython runs on the board. For R4 and R8, [back up the board and enter BOOTSEL](board_recovery.md), then copy the {download}`Zen RP2350B MicroPython UF2 <../bring-up/mcu/micropython/zen-rp2350b-v1.26.1.uf2>` to the USB drive. This Arm build includes the `zen` configuration module. The separate `fpga.mpy` provides Zen Link access after configuration.
 
 If several serial devices are attached, specify the port in each command. Replace `/dev/ttyACM0` with the board's actual port (for example `COM4` on Windows):
 
