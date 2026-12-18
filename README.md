@@ -49,6 +49,8 @@ See the [Zen Link guide](https://vicharak-in.github.io/zen/zen_link.html), [Prot
 
 ## Quick Start
 
+For MicroPython, install the [Zen RP2350B UF2](bring-up/mcu/micropython/README.md), copy your board's bitstream, and call `zen.flash("design.bin")`. The loader is built into the firmware; PCB R0.1 uses the `revision="R0.1"` option.
+
 Follow [Run your first design](https://vicharak-in.github.io/zen/getting_started.html) to load an LED/button design on R4 or R8 using MicroPython, Arduino, or the Raspberry Pi Pico SDK. Then [build and modify an FPGA design](https://vicharak-in.github.io/zen/generating_your_first_bitstream.html) or [control the FPGA over Zen Link](https://vicharak-in.github.io/zen/micropython_and_zen_link.html) on R4. If a step fails, check [Troubleshooting](https://vicharak-in.github.io/zen/troubleshooting.html).
 
 ## Repository Structure
