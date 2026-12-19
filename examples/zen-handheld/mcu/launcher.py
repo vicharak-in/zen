@@ -1,4 +1,4 @@
-# launcher.py - the handheld: boots to a menu, loads the chosen game's bitstream into the FPGA, runs it, and returns to the menu when both buttons are held
+# launcher.py - the Zen 8 handheld: boots to a menu, loads the chosen game's bitstream into the FPGA, runs it, and returns to the menu when A and B are held together
 # Bitstreams live in the RP2350's flash: menu.hex.bin and one file per game (tetris, pacman, runner, flyer, pong, snake, shooter, doom, chess). The PC window shows whatever this prints:
 #   M:<selected> <name>,<name>   the menu          N:<text>   a notice          E:<text>   an error
 #   F:...  a Tetris frame    P:...  a Pac-Man frame    R:...  a Mario Lite frame    G:<id>:...  a frame of Flyer (5), Pong (6), Snake (7), Guard (8), Doom (9), Chess (10)
@@ -7,14 +7,15 @@ import fpga
 import loader
 import tetris_view
 import runner_view
+import pong_view
 import chess_view
 
-# The games in menu order (Zen 4 has 3.9k LEs: Tetris, the Mario-style Runner and Chess fit; Chess keeps the rules and the legal-move generator in the FPGA and the search on the RP2350). The menu also lists Camera and Flight from sink_tft.APPS
-GAMES = (tetris_view, runner_view, chess_view)
+# The games with a bitstream each (Zen 8 has 8k LEs: the full chess engine runs in the FPGA). The menu lists them as Tetris, Mario, Pong, the extra apps (Flight), and Chess last
+GAMES = (tetris_view, runner_view, pong_view, chess_view)
 # Menu bitstream and the ID it reports at 0x141
 MENU_FILE = "menu.hex.bin"
 MENU_ID = 1
-# Registers every bitstream has: buttons (bit0 = btn1, bit1 = btn2, 1 = pressed) and the bitstream ID
+# Registers every bitstream has: buttons (bit0 = B, bit1 = A, bit2 = Up, bit3 = Down, bit4 = Left, bit5 = Right, 1 = pressed) and the bitstream ID
 BTN_ADDR = 0x140
 ID_ADDR = 0x141
 # Link clock setting for the 25 MHz fabric clock
@@ -30,14 +31,14 @@ MENU_POLL_MS = 10
 
 
 # Load a bitstream and check that the right one is running; retries once if the load or the check fails
-def start(file, want_id):
+def start(file, want_id, pulse=PULSE_DELAY):
     for attempt in range(2):
         print("N:Loading %s" % file)
         ok = loader.load(file)
         # Start the link pins and set the link clock
         fpga.init()
         if hasattr(fpga, "set_pulse_delay"):
-            fpga.set_pulse_delay(PULSE_DELAY)
+            fpga.set_pulse_delay(pulse)
         # The link must answer and the bitstream must be the one we asked for
         # The FPGA may need a few ms before the link answers, so ask again for a short while instead of reloading
         link = False
@@ -53,28 +54,30 @@ def start(file, want_id):
     raise RuntimeError("could not start %s (%s)" % (file, why))
 
 
-# Show the menu until a game is chosen: A (btn2) moves the selection, B (btn1) starts the game; returns the index
+# Show the menu until a game is chosen: Up / Down move the selection, A starts the game; returns the index
 def run_menu():
     # Load the menu bitstream
     start(MENU_FILE, MENU_ID)
-    # Selected game, previous button levels and the time of the last menu line
+    # Selected game, previous button bits and the time of the last menu line
     sel = 0
-    prev_a = prev_b = True
+    prev = 0x3F
     last = time.ticks_ms() - MENU_LINE_MS
     names = ",".join(g.NAME for g in GAMES)
     while True:
-        # Buttons: A is bit 1 (btn2), B is bit 0 (btn1)
-        bits = fpga.read(BTN_ADDR) & 3
-        a = bool(bits & 2)
-        b = bool(bits & 1)
-        # A new press of A: next game
-        if a and not prev_a:
+        # Buttons: bit1 = A, bit2 = Up, bit3 = Down
+        bits = fpga.read(BTN_ADDR) & 0x3F
+        new = bits & ~prev
+        # A new press of Down / Up: move the selection
+        if new & 8:
             sel = (sel + 1) % len(GAMES)
             last = time.ticks_ms() - MENU_LINE_MS
-        # A new press of B: start the selected game (the press that chose it is not held over)
-        if b and not prev_b:
+        if new & 4:
+            sel = (sel - 1) % len(GAMES)
+            last = time.ticks_ms() - MENU_LINE_MS
+        # A new press of A: start the selected game
+        if new & 2:
             return sel
-        prev_a, prev_b = a, b
+        prev = bits
         # The menu line, ten times a second
         if time.ticks_diff(time.ticks_ms(), last) >= MENU_LINE_MS:
             last = time.ticks_ms()
@@ -82,10 +85,10 @@ def run_menu():
         time.sleep_ms(MENU_POLL_MS)
 
 
-# Run one game: send frames until both buttons have been held for EXIT_MS
+# Run one game: send frames until A and B have been held together for EXIT_MS
 def run_game(game):
     # Load the game's bitstream
-    start(game.FILE, game.GAME_ID)
+    start(game.FILE, game.GAME_ID, getattr(game, "PULSE_DELAY", PULSE_DELAY))
     # When both buttons were first seen down together (None while not)
     both_since = None
     while True:

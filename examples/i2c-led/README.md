@@ -42,10 +42,10 @@ Set in `i2c-led.peri.xml`. Pads marked verified were used in the hardware tests 
 | `link_d[1]` | GPIOL_03 | inout | verified | RP2350 GPIO25 |
 | `link_d[2]` | GPIOL_05 | inout | verified | RP2350 GPIO26 |
 | `link_d[3]` | GPIOL_07 | inout | verified | RP2350 GPIO27 |
-| `link_d[4]` | GPIOL_04 | inout | verified | RP2350 GPIO0 |
-| `link_d[5]` | GPIOL_02 | inout | verified | RP2350 GPIO1 |
-| `link_d[6]` | GPIOL_01 | inout | verified | RP2350 GPIO2 |
-| `link_d[7]` | GPIOL_06 | inout | verified | RP2350 GPIO3 |
+| `link_d[4]` | GPIOL_06 | inout | verified | RP2350 GPIO0 |
+| `link_d[5]` | GPIOL_01 | inout | verified | RP2350 GPIO1 |
+| `link_d[6]` | GPIOL_02 | inout | verified | RP2350 GPIO2 |
+| `link_d[7]` | GPIOL_04 | inout | verified | RP2350 GPIO3 |
 
 ## Zen Link registers
 

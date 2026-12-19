@@ -31,8 +31,8 @@ Set in `i2c-to-spi-bridge.peri.xml`. Pads marked verified were used in the hardw
 | Signal | FPGA pad | Mode | Status | Notes |
 | --- | --- | --- | --- | --- |
 | `clock input (to PLL)` | GPIOL_20 | input | verified | clock oscillator |
-| `sda` | GPIOL_04 | inout | verified | RP2350 GPIO0 (no wire) |
-| `scl` | GPIOL_02 | input | verified | RP2350 GPIO1 (no wire) |
+| `sda` | GPIOL_06 | inout | verified | RP2350 GPIO0 (no wire) |
+| `scl` | GPIOL_01 | input | verified | RP2350 GPIO1 (no wire) |
 | `spi_sclk` | GPIOR_00 | output | placeholder | header pad, left unconnected |
 | `spi_ss` | GPIOR_01 | output | placeholder | header pad, left unconnected |
 | `spi_mosi` | GPIOR_05 | output | verified | header pad R-05 |

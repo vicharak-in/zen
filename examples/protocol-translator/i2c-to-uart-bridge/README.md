@@ -33,8 +33,8 @@ Set in `i2c-to-uart-bridge.peri.xml`. Pads marked verified were used in the hard
 | `clock input (to PLL)` | GPIOL_20 | input | verified | clock oscillator |
 | `uart_rx` | GPIOL_00 | input | verified | RP2350 GPIO24 |
 | `uart_tx` | GPIOL_03 | output | verified | RP2350 GPIO25 |
-| `sda` | GPIOL_04 | inout | verified | RP2350 GPIO0 (no wire) |
-| `scl` | GPIOL_02 | input | verified | RP2350 GPIO1 (no wire) |
+| `sda` | GPIOL_06 | inout | verified | RP2350 GPIO0 (no wire) |
+| `scl` | GPIOL_01 | input | verified | RP2350 GPIO1 (no wire) |
 
 ## Hardware test
 

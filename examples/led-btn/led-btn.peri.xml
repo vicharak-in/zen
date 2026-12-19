@@ -9,7 +9,7 @@
             <efxpt:iobank name="2B" iostd="3.3 V LVTTL / LVCMOS"/>
         </efxpt:iobank_info>
     </efxpt:device_info>
-    <efxpt:gpio_info device_def="T4F81">
+    <efxpt:gpio_info device_def="T8F81">
         <efxpt:gpio name="btn1" gpio_def="GPIOR_15" mode="input" bus_name="" is_lvds_gpio="false" io_standard="3.3 V LVTTL / LVCMOS">
             <efxpt:input_config name="btn1" name_ddio_lo="" conn_type="normal" is_register="false" clock_name="" is_clock_inverted="false" pull_option="weak pullup" is_schmitt_trigger="false" ddio_type="none"/>
         </efxpt:gpio>

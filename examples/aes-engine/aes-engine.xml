@@ -2,12 +2,12 @@
 <efx:project name="aes-engine" description="" sw_version="2026.1.132" xmlns:efx="http://www.efinixinc.com/enf_proj" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.efinixinc.com/enf_proj enf_proj.xsd">
     <efx:device_info>
         <efx:family name="Trion"/>
-        <efx:device name="T4F81"/>
+        <efx:device name="T8F81"/>
         <efx:timing_model name="C2"/>
     </efx:device_info>
     <efx:design_info def_veri_version="verilog_2k" def_vhdl_version="vhdl_2008" unified_flow="false" partition_interface_allowed_off_perimeter="true">
-        <efx:top_module name="aes_zen4_top"/>
-        <efx:design_file name="rtl/aes-zen4-top.v" version="default" library="default"/>
+        <efx:top_module name="aes_zen8_top"/>
+        <efx:design_file name="rtl/aes-zen8-top.v" version="default" library="default"/>
         <efx:design_file name="rtl/aes-top.v" version="default" library="default"/>
         <efx:design_file name="rtl/aes-core.v" version="default" library="default"/>
         <efx:design_file name="rtl/aes-sbox-rom.v" version="default" library="default"/>

@@ -1,6 +1,6 @@
 # PORT of the Shrike i2c_to_spi_bridge test script for the RP2350 on the Vicharak Zen 4. One jumper is needed: header pad R-05 (spi_mosi) to R-06 (spi_miso).
 # - shrike.flash() is gone: load the bitstream with Efinity (the FPGA is not flashed from MicroPython here).
-# - I2C: software I2C on RP2350 GPIO0 (SDA) / GPIO1 (SCL), which are Zen link wires to the FPGA pads GPIOL_04 (sda) and GPIOL_02 (scl), with the internal pull-ups on. No wires for I2C.
+# - I2C: software I2C on RP2350 GPIO0 (SDA) / GPIO1 (SCL), which are Zen link wires to the FPGA pads GPIOL_06 (sda) and GPIOL_01 (scl), with the internal pull-ups on. No wires for I2C.
 # - SPI loopback: the FPGA SPI master reads back its own output through the jumper R-05 to R-06, so each byte written comes back on the next read.
 # - The wait for the reply has a timeout, so a missing jumper ends the test with FAIL instead of hanging.
 
@@ -21,8 +21,8 @@ Current Test Configuration:
 - Expected response: the byte that was sent
 
 Pin Mapping (Zen 4):
-GPIO0 -> FPGA SDA (pad GPIOL_04)
-GPIO1 -> FPGA SCL (pad GPIOL_02)
+GPIO0 -> FPGA SDA (pad GPIOL_06)
+GPIO1 -> FPGA SCL (pad GPIOL_01)
 Jumper: header pad R-05 (spi_mosi) to R-06 (spi_miso)
 
 I2C Address:

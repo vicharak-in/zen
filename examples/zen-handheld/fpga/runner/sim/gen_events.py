@@ -1,4 +1,4 @@
-# gen_events.py - writes the random event list for tb_runner_core.v: events_code.hex and events_data.hex
+# gen_events.py - writes the random event list for tb-runner-core.v: events_code.hex and events_data.hex
 # The generator runs the Python model alongside, so it can create the interesting situations on purpose:
 # falling onto an enemy, walking into one, standing next to a coin, the flag, a pit edge, the last life
 import random

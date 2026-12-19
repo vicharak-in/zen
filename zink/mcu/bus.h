@@ -12,10 +12,10 @@
 // D0..D3 are GPIO24..27 (contiguous) and D4..D7 are GPIO0..3 (contiguous), so a
 // byte is two masked writes and never needs a per-bit loop.
 //
-//   D0 GPIO24 (GPIOL_00, G5)   D4 GPIO0 (GPIOL_04, F4)   CLK  GPIO28 (GPIOL_08, J2)
-//   D1 GPIO25 (GPIOL_03, G4)   D5 GPIO1 (GPIOL_02, H4)   CS_N GPIO29 (GPIOL_10, H2)
-//   D2 GPIO26 (GPIOL_05, J3)   D6 GPIO2 (GPIOL_01, J4)
-//   D3 GPIO27 (GPIOL_07, G3)   D7 GPIO3 (GPIOL_06, H3)
+//   D0 GPIO24 (GPIOL_00, G5)   D4 GPIO0 (GPIOL_06, H3)   CLK  GPIO28 (GPIOL_08, J2)
+//   D1 GPIO25 (GPIOL_03, G4)   D5 GPIO1 (GPIOL_01, J4)   CS_N GPIO29 (GPIOL_10, H2)
+//   D2 GPIO26 (GPIOL_05, J3)   D6 GPIO2 (GPIOL_02, H4)
+//   D3 GPIO27 (GPIOL_07, G3)   D7 GPIO3 (GPIOL_04, F4)
 //
 // GPIO0..3 are also the FPGA's SPI configuration pins; they only become link
 // pins once the FPGA is configured (CDONE = GPIO4 high).

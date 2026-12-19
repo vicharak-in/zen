@@ -1,4 +1,4 @@
-# gen_pieces.py - writes the pmask() case lines of tetris_core.v from the Python model, so the hardware shapes cannot differ from it
+# gen_pieces.py - writes the pmask() case lines of tetris-core.v from the Python model, so the hardware shapes cannot differ from it
 # Usage: python3 gen_pieces.py <template> <output>   (replaces the line //PMASK_CASES)
 import os
 import sys

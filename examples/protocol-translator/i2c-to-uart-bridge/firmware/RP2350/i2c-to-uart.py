@@ -1,7 +1,7 @@
 # PORT of the Shrike i2c_to_uart_bridge test script for the RP2350 on the Vicharak Zen 4. No extra hardware or wires are needed.
 # - shrike.flash() is gone: load the bitstream with Efinity (the FPGA is not flashed from MicroPython here).
 # - UART1 on GPIO24 (TX) / GPIO25 (RX), wired to the FPGA pads GPIOL_00 (rx) and GPIOL_03 (tx).
-# - I2C: software I2C on RP2350 GPIO0 (SDA) / GPIO1 (SCL), which are Zen link wires to the FPGA pads GPIOL_04 (sda) and GPIOL_02 (scl). The internal pull-ups of the RP2350
+# - I2C: software I2C on RP2350 GPIO0 (SDA) / GPIO1 (SCL), which are Zen link wires to the FPGA pads GPIOL_06 (sda) and GPIOL_01 (scl). The internal pull-ups of the RP2350
 #   pins (and the weak pull-ups of the FPGA pads) are on, so no external resistors are needed. The RP2040 register poke of the Shrike script is gone.
 
 # Board-only self-test : UART <-> I2C bridge (I2C_to_UART bitstream)

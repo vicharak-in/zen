@@ -1,4 +1,4 @@
-# gen_events.py - writes the random event list for tb_core.v: events_code.hex (one byte per event) and events_data.hex (200 bits per event)
+# gen_events.py - writes the random event list for tb-core.v: events_code.hex (one byte per event) and events_data.hex (200 bits per event)
 # Event codes: 0 left, 1 right, 2 rotate, 3 hard drop, 4 gravity step, 5 restart,
 #              6 load a board, 7 set the line count (level follows), 8 place a piece (kind, rotation, x, y)
 import os

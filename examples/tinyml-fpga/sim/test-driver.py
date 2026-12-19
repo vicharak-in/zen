@@ -18,7 +18,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "tools"))
 sys.path.insert(0, os.path.join(HERE, "..", "firmware", "RP2350"))
 
 import fake_fpga                      # noqa: E402
-import gen_vectors                    # noqa: E402
+gen_vectors = __import__("gen-vectors")  # hyphenated file name, so a plain import cannot load it
 import tinyml_model as m              # noqa: E402
 
 # Register a fake `fpga` module and MicroPython's time.ticks_* before the driver is imported

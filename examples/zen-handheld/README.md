@@ -1,49 +1,68 @@
-# Zen Handheld
+# Zen handheld
 
-Run FPGA games on a Zen R4 and draw them on an SPI TFT attached to the RP2350B. The FPGA handles the two onboard buttons and game logic. The RP2350B selects and loads bitstreams, reads game state over Zen Link, and renders to the screen. USB is used for deployment and logs; a PC display app is not required.
+A small game console on the Vicharak Zen R8 (Trion T8F81 + RP2350B), hardware V1.0 R0.2. Each app is its own FPGA bitstream: the FPGA runs the game logic, the RP2350 loads the bitstream it is asked for, reads the game state over the Zen Link and draws it on a 2.8" ILI9341 SPI TFT (240 x 320).
 
-## Hardware and wiring
+**Board:** Zen R8 (T8F81) V1.0 R0.2 only. Tested on hardware. Zen R4 (T4F81) is not supported here.
 
-![Zen board connected to an SPI TFT showing the handheld launcher menu](../../assets/docs/zen-handheld-tft.webp)
+## Apps
 
-Use **Zen R4 (Trion T4F81)** with Arm MicroPython, a compatible `fpga.mpy`, a USB data cable, and a 240 × 320 SPI ILI9341 TFT module suitable for 3.3 V power and signals. Confirm the header locations for your board before wiring. The checked-in `mcu/spi_display.py` uses these **RP2350B GPIO numbers**, not FPGA pad names:
+Menu order: **Tetris, Chess, Pong Lite, TinyML, Flight, Mario Lite**.
 
-| TFT pin | Connection |
-| --- | --- |
-| `SCK` / `CLK` | GPIO 18 |
-| `MOSI` / `SDI` | GPIO 19 |
-| `DC` | GPIO 20 |
-| `CS` | GPIO 17 |
-| `RST` | 3.3 V by default (`PIN_RST = None`); for software reset, wire a GPIO and set `PIN_RST` to match |
-| `VCC`, `GND` | 3.3 V and common ground |
-| `BL` / `LED` | Follow the module's backlight wiring requirements; the example does not drive it by default |
+| Bitstream | App | What runs in the FPGA |
+|---|---|---|
+| `gb-menu` | Menu | button reading for the menu |
+| `tetris-fpga` | Tetris | the full game |
+| `chess-fpga` | Chess | the full chess engine (search, evaluation, transposition table); an opening book on the RP2350 answers the FPGA's book requests |
+| `pong-fpga` | Pong Lite | the full game |
+| `tinyml-fpga` | TinyML | int8 neural network that classifies GY-91 motion (still, shake, tilt, circle) |
+| `flight-fpga` | Flight | CORDIC engine that turns the GY-91 tilt into the plane's attitude |
+| `runner-fpga` | Mario Lite | the full game |
 
-Leave MISO and touch pins disconnected for the basic demo. Keep the cable short, and lower `BAUD` in `mcu/spi_display.py` if the picture is corrupted. Power off before changing wiring.
+## Hardware
 
-## Deploy the prebuilt images
+| Part | Connection |
+|---|---|
+| Button B | GPIOR_16 (onboard button 1), active low |
+| Button A | GPIOR_15 (onboard button 2), active low |
+| D-pad Up / Down / Left / Right | GPIOL_15 / GPIOL_16 / GPIOL_17 / GPIOL_18, each between the pin and GND (3.3 V only); weak pull-up and debouncer in the FPGA |
+| TFT (ILI9341) | RP2350 SPI0: SCK 18, MOSI 19, CS 17, DC 20, RST 21 |
+| GY-91 (MPU-9250) | RP2350 I2C1: SDA 22, SCL 23 |
 
-1. Install `mpremote` with `python -m pip install mpremote`. List ports with `python -m mpremote connect list` and close any existing serial monitor.
-2. Back up any existing `main.py` before deploying. For example, replace `COM8` with your port and run `python -m mpremote connect COM8 cp :main.py zen-main-backup.py` if that file exists. The [board recovery guide](../../docs/board_recovery.md) explains how to back up other files too.
-3. In PowerShell, from `examples/zen-handheld`, run:
+Buttons are read at register `0x140`: bit0 B, bit1 A, bit2 Up, bit3 Down, bit4 Left, bit5 Right (1 = pressed).
 
-   ```powershell
-   .\deploy.ps1 -Port COM8 -FpgaMpy ..\..\zink\mcu\fpga.mpy
-   ```
+## Controls
 
-   Deployment installs `mcu/boot_main_b.py` as `main.py`, copies the display and game modules, renames the bitstreams on the board as shown below, and resets the RP2350B. If the script reports a missing file or serial error, correct it and rerun before testing.
+| App | Controls |
+|---|---|
+| Menu | Up / Down select, A start |
+| Tetris | Left / Right move (hold repeats), A rotate clockwise, B rotate counter-clockwise, Up hard drop, Down soft drop |
+| Chess | D-pad moves the cursor to the next piece / target square, A selects the piece and then plays the move |
+| Pong Lite | Up / Down move the paddle |
+| TinyML | Left / Right pick a motion, Up records 20 windows of it to `sensor-data.csv` |
+| Flight | Tilt the GY-91; A recentre, Up / Down throttle, Left / Right rudder, B reset throttle and rudder |
+| Mario Lite | Hold Right to run, A or Up jump (hold = higher) |
+| Any app | Hold A + B for 2 s to return to the menu |
 
-| Included file in `bitstream/` | Name on the board |
-| --- | --- |
-| `gb_menu.hex.bin` | `menu.hex.bin` |
-| `tetris_fpga.hex.bin` | `tetris.hex.bin` |
-| `runner_fpga.hex.bin` | `runner.hex.bin` |
-| `chess_fpga.hex.bin` | `chess.hex.bin` |
-| `flight_fpga.hex.bin` | `flight.hex.bin` |
+## Build and deploy
 
-On startup the TFT should show the launcher menu. In the menu, **A (FPGA `btn2`)** moves through the list, and **B (`btn1`)** opens the selected game or app. Hold both for about two seconds in a game or app to return to the menu. The camera app requires extra hardware; it is not needed for the TFT game demos.
+1. `.\compile-all.ps1` compiles the seven Efinity projects in `fpga\`. Ready-built bitstreams are already in `bitstream\`.
+2. `.\deploy.ps1 COM7 -FpgaMpy <path to fpga.mpy>` copies the bitstreams and the MicroPython files to the board and sets the handheld to start at power-up. `fpga.mpy` is the Zen Link module from the `zink-alu` example (`firmware\RP2350`).
 
-## Rebuild and diagnose
+Free flash on the RP2350 must be above about 1.3 MB (seven bitstreams of about 173 KB each, plus the MCU files).
 
-- Open the corresponding `.xml` under `fpga/` in Efinity and build for the T4F81. For Windows PowerShell, `compile_all.ps1` runs the five projects with the Efinity install path set at the top of the script. Copy a freshly built `outflow/*.hex.bin` into `bitstream/` under the expected filename before redeploying.
-- If a game does not load, open the runtime serial port and compare the filename and `CDONE`, link, and game-ID values with the ones the loader expects. A valid Zen Link signature alone does not identify the game. If the TFT stays blank, check power, backlight, `DC`, `CS`, and reset wiring first.
-- The Runner and Tetris randomized regression scripts reference Python models (`runner_game` and `tetris_game`) that are absent from this checkout. The prebuilt deployment does not require those models. Chess has a standalone computer-turn test, but the move-generator regression needs additional vectors. See [Example compatibility](../../docs/example_compatibility.md) for the scope of available verification.
+## Folder layout
+
+| Folder | Contents |
+|---|---|
+| `fpga\<app>\` | one Efinity project per bitstream (`menu`, `tetris`, `chess`, `pong`, `tinyml`, `flight`, `runner`) |
+| `fpga\<app>\sim\` | testbenches (Icarus Verilog) |
+| `mcu\` | MicroPython for the RP2350: loader, launcher, TFT drawing, the view of every app, chess opening book, TinyML model |
+| `bitstream\` | the bitstreams built for the T8F81 |
+
+## Simulation
+
+```
+cd fpga/chess  && iverilog -g2005 -o tb sim/tb-ui.v chess-core.v chess-make.v chess-pst.v chess-stack.v chess-tt.v chess-kram.v && vvp tb
+cd fpga/tetris && iverilog -g2012 -o tb sim/tb-tetris-pad.v tetris-pad.v && vvp tb
+cd fpga/flight/sim && iverilog -g2012 -I.. -o tb tb-flight.v ../*.v && vvp tb
+```

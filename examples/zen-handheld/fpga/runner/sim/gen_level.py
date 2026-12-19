@@ -1,5 +1,5 @@
-# gen_level.py - fills the generated parts of runner_core.v from mcu/runner_level.py
-# Usage: python3 gen_level.py runner_core.v.template ../runner_core.v
+# gen_level.py - fills the generated parts of runner-core.v from mcu/runner_level.py
+# Usage: python3 gen_level.py runner-core.v.template ../runner-core.v
 import os
 import sys
 
