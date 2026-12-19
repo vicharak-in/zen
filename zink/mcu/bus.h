@@ -74,7 +74,9 @@
 // NOTE: the RP2350 SIO layout is not the RP2040 one, offsets differ.
 // GPIO0..31 are all reachable through the low SIO registers, which is every pin we use.
 
+#ifndef SIO_BASE
 #define SIO_BASE            (0xd0000000u)
+#endif
 
 #define SIO_GPIO_IN         (SIO_BASE + 0x004u) // the level on each pin
 #define SIO_GPIO_OUT        (SIO_BASE + 0x010u) // the level we drive
@@ -84,7 +86,9 @@
 #define SIO_GPIO_OE_SET     (SIO_BASE + 0x038u) // start driving these pins
 #define SIO_GPIO_OE_CLR     (SIO_BASE + 0x040u) // stop driving these pins
 
+#ifndef IO_BANK0_BASE
 #define IO_BANK0_BASE       (0x40028000u)
+#endif
 
 // One control register per pin: GPIO0 at +0x004, then every 8 bytes.
 #define IO_BANK0_CTRL(pin) (IO_BANK0_BASE + 0x004u + 0x008u * (uint32_t)(pin))
@@ -92,7 +96,9 @@
 // Function 5 is SIO on every GPIO, so GPIO_OUT / OE / IN control the pin.
 #define IO_FUNCSEL_SIO      (5u)
 
+#ifndef PADS_BANK0_BASE
 #define PADS_BANK0_BASE     (0x40038000u)
+#endif
 
 // One pad register per pin: GPIO0 at +0x004, then every 4 bytes.
 #define PADS_BANK0(pin)     (PADS_BANK0_BASE + 0x004u + 0x004u * (uint32_t)(pin))
